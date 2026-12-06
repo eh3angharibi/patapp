@@ -49,6 +49,8 @@ export const users = pgTable("users", {
   banned: boolean().notNull().default(false),
   banReason: text(),
   banExpires: timestamp({ withTimezone: true }),
+  /** False until the user has chosen a name after their first OTP sign-in. */
+  profileCompleted: boolean().notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -107,6 +109,14 @@ export const verifications = pgTable(
   },
   (t) => [index().on(t.identifier)],
 );
+
+/** Auth rate-limit counters, shared by every server instance. */
+export const rateLimits = pgTable("rate_limits", {
+  id: text().primaryKey(),
+  key: text().notNull().unique(),
+  count: integer().notNull(),
+  lastRequest: bigint({ mode: "number" }).notNull(),
+});
 
 // ---------------------------------------------------------------------------
 // Content

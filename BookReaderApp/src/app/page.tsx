@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { toPersianDigits } from "@/lib/persian";
+import { requireUser } from "@/server/auth/session";
 
 /*
  * Phase 0 design preview with sample data.
@@ -31,15 +32,16 @@ function BookCover({ title, hue }: { title: string; hue: number }) {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { user } = await requireUser();
   return (
     <>
-      <SiteHeader />
+      <SiteHeader user={user} />
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
         <Badge variant="accent">پیش‌نمایش طراحی — داده‌ها نمونه‌اند</Badge>
 
         <section className="space-y-1">
-          <h1 className="text-2xl font-bold">سلام، خوش آمدید 👋</h1>
+          <h1 className="text-2xl font-bold">سلام {user.name} 👋</h1>
           <p className="text-muted-foreground">امروز از همان‌جایی که ماندید ادامه دهید.</p>
         </section>
 

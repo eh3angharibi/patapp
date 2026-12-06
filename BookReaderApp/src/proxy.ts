@@ -1,0 +1,31 @@
+import { getSessionCookie } from "better-auth/cookies";
+import { NextResponse, type NextRequest } from "next/server";
+
+/** Paths reachable without signing in. */
+const PUBLIC_PATHS = ["/login", "/api/auth", "/api/health"];
+
+/**
+ * Optimistic check only: it sees whether a session cookie exists, not whether it is valid.
+ * Real authorization happens in pages and actions via requireUser / requireAdmin.
+ */
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return NextResponse.next();
+  }
+
+  if (!getSessionCookie(request)) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    }
+    const url = new URL("/login", request.url);
+    if (pathname !== "/") url.searchParams.set("next", pathname + search);
+    return NextResponse.redirect(url);
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  // Skip Next internals and static files.
+  matcher: ["/((?!_next/|favicon.ico|.*\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff2?|mp3|m4a)$).*)"],
+};
