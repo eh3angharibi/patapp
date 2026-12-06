@@ -1,0 +1,34 @@
+# OS / archive junk
+__MACOSX/
+.DS_Store
+Thumbs.db
+
+# dependencies & build output
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# local data (PGlite dev database, uploaded media)
+BookReaderApp/.data/
+BookReaderApp/storage/
+BookReaderApp/public/uploads/
+
+# legacy database dump (kept locally for the Mongo migration, not committed)
+BookReaderApp/database/
+
+# env files: never commit secrets
+.env
+.env.*
+!.env.example
+
+# logs
+npm-debug.log*
+*.log
+
+# test artifacts
+playwright-report/
+test-results/

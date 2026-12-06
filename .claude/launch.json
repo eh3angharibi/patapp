@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "bookreader-dev", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "BookReaderApp", "run", "dev", "--", "-p", "3001"], "port": 3001, "autoPort": false }
+  ]
+}
