@@ -16,7 +16,14 @@ const slug = z
     message: "فقط حروف کوچک انگلیسی، عدد و خط تیره؛ مثل cash-flow",
   });
 
+/** A media id from the upload field; empty means "none". */
+const mediaId = z
+  .union([z.uuid({ message: "فایل نامعتبر است؛ دوباره بارگذاری کنید" }), z.literal("")])
+  .transform((v) => v || null)
+  .optional();
+
 export const contentInput = z.object({
+  coverMediaId: mediaId,
   kind: z.enum(["article", "book_summary"], { message: "نوع را انتخاب کنید" }),
   title: text(200, "عنوان").min(2, "عنوان را بنویسید"),
   slug,
@@ -31,7 +38,16 @@ export const sectionInput = z.object({
   title: text(200, "عنوان بخش").min(1, "عنوان بخش را بنویسید"),
   /** Editor JSON, as a string; sanitized before saving. */
   body: z.string().max(400_000, "متن بخش خیلی طولانی است"),
+  imageMediaId: mediaId,
+  imageAlt: text(200, "توضیح تصویر").optional(),
+  imageCaption: text(300, "زیرنویس تصویر").optional(),
+  audioMediaId: mediaId,
+  audioTitle: text(200, "عنوان صوت").optional(),
 });
+export type SectionMediaInput = Pick<
+  z.infer<typeof sectionInput>,
+  "imageMediaId" | "imageAlt" | "imageCaption" | "audioMediaId" | "audioTitle"
+>;
 
 export const trackInput = z.object({
   kind: z.enum(["category", "style"], { message: "نوع مسیر را انتخاب کنید" }),

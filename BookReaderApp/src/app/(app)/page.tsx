@@ -74,6 +74,7 @@ export default async function DashboardPage() {
             kind={current.kind}
             title={current.title}
             author={current.author}
+            coverId={current.coverMediaId}
             className="w-12"
           />
           <div className="min-w-0 flex-1 space-y-1.5">

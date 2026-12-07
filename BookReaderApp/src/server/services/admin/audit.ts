@@ -64,4 +64,6 @@ export const AUDIT_LABEL: Record<string, string> = {
   "user.role": "نقش کاربر را تغییر داد",
   "user.ban": "کاربر را مسدود کرد",
   "user.unban": "کاربر را از مسدودی خارج کرد",
+  "media.upload": "فایل بارگذاری کرد",
+  "media.delete": "فایل را حذف کرد",
 };

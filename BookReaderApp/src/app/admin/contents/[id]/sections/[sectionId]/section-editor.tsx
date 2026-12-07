@@ -2,10 +2,12 @@
 
 import { Check } from "lucide-react";
 import { useActionState } from "react";
+import { MediaField } from "@/components/admin/media-field";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { describedBy, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
+import type { MediaPreview } from "@/lib/media";
 
 type State = { ok?: boolean; message?: string; errors?: Record<string, string> };
 
@@ -13,10 +15,14 @@ export function SectionEditor({
   action,
   title,
   body,
+  image,
+  audio,
 }: {
   action: (state: State, formData: FormData) => Promise<State>;
   title: string;
   body: unknown;
+  image: { media: MediaPreview | null; alt: string; caption: string };
+  audio: { media: MediaPreview | null; title: string };
 }) {
   const [state, formAction] = useActionState(action, {});
   const e = state.errors ?? {};
@@ -40,6 +46,53 @@ export function SectionEditor({
             {e.body}
           </p>
         )}
+      </div>
+      <div className="grid gap-5 rounded-xl border bg-surface-sunken/50 p-3 sm:grid-cols-2 sm:p-4">
+        <MediaField
+          kind="image"
+          name="imageMediaId"
+          label="تصویر بخش (اختیاری)"
+          initial={image.media}
+          hint="بالای متن بخش نمایش داده می‌شود."
+          error={e.imageMediaId}
+        >
+          <Field
+            id="imageAlt"
+            label="توضیح تصویر برای نابینایان"
+            hint="آنچه در تصویر است، در یک جمله."
+            error={e.imageAlt}
+          >
+            <Input
+              name="imageAlt"
+              defaultValue={image.alt}
+              {...describedBy("imageAlt", e.imageAlt, "hint")}
+            />
+          </Field>
+          <Field id="imageCaption" label="زیرنویس (اختیاری)" error={e.imageCaption}>
+            <Input
+              name="imageCaption"
+              defaultValue={image.caption}
+              {...describedBy("imageCaption", e.imageCaption)}
+            />
+          </Field>
+        </MediaField>
+        <MediaField
+          kind="audio"
+          name="audioMediaId"
+          label="صوت بخش (اختیاری)"
+          initial={audio.media}
+          hint="برای شنیدن به‌جای خواندن."
+          error={e.audioMediaId}
+        >
+          <Field id="audioTitle" label="عنوان صوت (اختیاری)" error={e.audioTitle}>
+            <Input
+              name="audioTitle"
+              defaultValue={audio.title}
+              placeholder="مثلاً: نسخه صوتی همین بخش"
+              {...describedBy("audioTitle", e.audioTitle)}
+            />
+          </Field>
+        </MediaField>
       </div>
       {state.message && (
         <p role="alert" className="text-sm font-bold text-danger">

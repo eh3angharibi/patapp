@@ -25,6 +25,12 @@ const schema = z
     /** Public origin of the app, used for absolute links and auth callbacks. */
     APP_URL: z.url().default("http://localhost:3000"),
 
+    /**
+     * Folder for uploaded covers, images and audio (outside `public`). In production it must be
+     * on a persistent disk that survives deploys.
+     */
+    STORAGE_DIR: z.string().min(1).default("./.data/uploads"),
+
     /** Signs session cookies. Generate with `openssl rand -base64 32`. */
     BETTER_AUTH_SECRET: z.string().min(32).optional(),
     /** Comma-separated mobiles that become admins when they first sign up. */

@@ -25,6 +25,7 @@ function readContent(formData: FormData) {
     author: formData.get("author") ?? "",
     excerpt: formData.get("excerpt") ?? "",
     level: formData.get("level"),
+    coverMediaId: formData.get("coverMediaId") ?? "",
   });
 }
 
@@ -139,6 +140,11 @@ export async function saveSectionAction(
   const parsed = sectionInput.safeParse({
     title: formData.get("title") ?? "",
     body: formData.get("body") ?? "",
+    imageMediaId: formData.get("imageMediaId") ?? "",
+    imageAlt: formData.get("imageAlt") ?? "",
+    imageCaption: formData.get("imageCaption") ?? "",
+    audioMediaId: formData.get("audioMediaId") ?? "",
+    audioTitle: formData.get("audioTitle") ?? "",
   });
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
   let body: unknown;
@@ -148,7 +154,11 @@ export async function saveSectionAction(
     return { errors: { body: "متن قابل خواندن نیست؛ صفحه را تازه کنید" } };
   }
   try {
-    await svc.updateSection(db, user.id, contentId, sectionId, { title: parsed.data.title, body });
+    await svc.updateSection(db, user.id, contentId, sectionId, {
+      title: parsed.data.title,
+      body,
+      media: parsed.data,
+    });
   } catch (err) {
     return toFormState(err);
   }

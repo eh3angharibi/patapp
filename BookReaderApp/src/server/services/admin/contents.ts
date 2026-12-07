@@ -3,11 +3,12 @@ import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, ilike, max, or, sql } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { contentProgress, contents, contentSections, trackSteps, tracks } from "@/server/db/schema";
-import type { ContentInput } from "@/lib/admin-schemas";
+import type { ContentInput, SectionMediaInput } from "@/lib/admin-schemas";
 import { readMinutes } from "@/lib/reading";
 import { richTextToPlain, sanitizeRichDoc } from "@/lib/rich-text";
 import { audit, type Tx } from "./audit";
 import { AdminRuleError, isUniqueViolation, NotFoundError } from "./errors";
+import { assertMediaKind } from "./media";
 import { moveInGroup } from "./ordering";
 
 const sectionCount = sql<number>`(select count(*) from ${contentSections} where ${contentSections.contentId} = "contents"."id")::int`;
@@ -26,6 +27,7 @@ function contentValues(input: ContentInput) {
     author: input.author || null,
     excerpt: input.excerpt,
     level: input.level,
+    coverMediaId: input.coverMediaId ?? null,
   };
 }
 
@@ -50,6 +52,7 @@ export async function listContents(
       kind: contents.kind,
       title: contents.title,
       author: contents.author,
+      coverMediaId: contents.coverMediaId,
       status: contents.status,
       readMinutes: contents.readMinutes,
       updatedAt: contents.updatedAt,
@@ -103,6 +106,8 @@ export async function createContent(db: Db, actorId: string, input: ContentInput
   const slug = input.slug || newSlug(input.kind === "article" ? "article" : "book");
   return writeOrSlugError(() =>
     db.transaction(async (tx) => {
+      if (input.coverMediaId)
+        await assertMediaKind(tx, input.coverMediaId, "image", "coverMediaId");
       const [row] = await tx
         .insert(contents)
         .values({ ...contentValues(input), slug })
@@ -133,6 +138,8 @@ export async function updateContent(db: Db, actorId: string, id: string, input: 
         .from(contents)
         .where(eq(contents.id, id));
       if (!current) throw new NotFoundError();
+      if (input.coverMediaId)
+        await assertMediaKind(tx, input.coverMediaId, "image", "coverMediaId");
       await tx
         .update(contents)
         .set({ ...contentValues(input), slug: input.slug || current.slug })
@@ -238,6 +245,11 @@ export async function getSectionForEdit(db: Db, contentId: string, sectionId: st
       title: contentSections.title,
       body: contentSections.body,
       position: contentSections.position,
+      imageMediaId: contentSections.imageMediaId,
+      imageAlt: contentSections.imageAlt,
+      imageCaption: contentSections.imageCaption,
+      audioMediaId: contentSections.audioMediaId,
+      audioTitle: contentSections.audioTitle,
       contentTitle: contents.title,
       contentStatus: contents.status,
     })
@@ -252,9 +264,19 @@ export async function updateSection(
   actorId: string,
   contentId: string,
   sectionId: string,
-  input: { title: string; body: unknown },
+  input: { title: string; body: unknown; media?: SectionMediaInput },
 ) {
   const body = sanitizeRichDoc(input.body);
+  const m = input.media;
+  const mediaValues = m
+    ? {
+        imageMediaId: m.imageMediaId ?? null,
+        imageAlt: m.imageMediaId ? (m.imageAlt ?? "") : "",
+        imageCaption: m.imageMediaId ? (m.imageCaption ?? "") : "",
+        audioMediaId: m.audioMediaId ?? null,
+        audioTitle: m.audioMediaId ? (m.audioTitle ?? "") : "",
+      }
+    : {};
   const bodyText = richTextToPlain(body);
   await db.transaction(async (tx) => {
     const [status] = await tx
@@ -265,9 +287,19 @@ export async function updateSection(
     if (status.status === "published" && bodyText === "") {
       throw new AdminRuleError("متن بخش یک محتوای منتشرشده نمی‌تواند خالی باشد", "body");
     }
+    if (m?.imageMediaId) {
+      await assertMediaKind(tx, m.imageMediaId, "image", "imageMediaId");
+      if (!m.imageAlt) {
+        throw new AdminRuleError(
+          "برای تصویر یک توضیح کوتاه بنویسید؛ برای کسانی که تصویر را نمی‌بینند خوانده می‌شود",
+          "imageAlt",
+        );
+      }
+    }
+    if (m?.audioMediaId) await assertMediaKind(tx, m.audioMediaId, "audio", "audioMediaId");
     const updated = await tx
       .update(contentSections)
-      .set({ title: input.title, body, bodyText })
+      .set({ title: input.title, body, bodyText, ...mediaValues })
       .where(and(eq(contentSections.id, sectionId), eq(contentSections.contentId, contentId)))
       .returning({ id: contentSections.id });
     if (updated.length === 0) throw new NotFoundError();

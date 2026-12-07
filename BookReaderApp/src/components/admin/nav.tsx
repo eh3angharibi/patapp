@@ -2,6 +2,7 @@
 
 import {
   BookText,
+  Images,
   LayoutDashboard,
   Route as RouteIcon,
   Users,
@@ -16,6 +17,7 @@ const ITEMS: { href: Route; label: string; icon: LucideIcon }[] = [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard },
   { href: "/admin/contents", label: "محتوا", icon: BookText },
   { href: "/admin/tracks", label: "مسیرها", icon: RouteIcon },
+  { href: "/admin/media", label: "رسانه", icon: Images },
   { href: "/admin/users", label: "کاربران", icon: Users },
 ];
 
@@ -58,7 +60,7 @@ export function AdminBottomNav() {
       aria-label="ناوبری پنل"
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {ITEMS.map(({ href, label, icon: Icon }) => {
           const active = isActive(href);
           return (

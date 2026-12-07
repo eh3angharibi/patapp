@@ -102,7 +102,13 @@ export default async function ContentsPage({ searchParams }: { searchParams: Pro
                 href={`/admin/contents/${c.id}`}
                 className="flex items-center gap-3 rounded-xl border bg-surface p-3 shadow-card hover:border-border-strong active:bg-surface-sunken"
               >
-                <ContentThumb kind={c.kind} title={c.title} author={c.author} className="w-11" />
+                <ContentThumb
+                  kind={c.kind}
+                  title={c.title}
+                  author={c.author}
+                  coverId={c.coverMediaId}
+                  className="w-11"
+                />
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge status={c.status} />

@@ -5,6 +5,7 @@ import { BackLink } from "@/components/ui/back-link";
 import { toPersianDigits } from "@/lib/persian";
 import { db } from "@/server/db";
 import { getSectionForEdit } from "@/server/services/admin/contents";
+import { getMediaPreviews } from "@/server/services/admin/media";
 import { saveSectionAction } from "../../../actions";
 import { SectionEditor } from "./section-editor";
 
@@ -21,6 +22,8 @@ export default async function SectionPage({
   if (!UUID_RE.test(id) || !UUID_RE.test(sectionId)) notFound();
   const section = await getSectionForEdit(db, id, sectionId);
   if (!section) notFound();
+  const previews = await getMediaPreviews(db, [section.imageMediaId, section.audioMediaId]);
+  const preview = (mediaId: string | null) => (mediaId && previews.get(mediaId)) || null;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -30,6 +33,12 @@ export default async function SectionPage({
         action={saveSectionAction.bind(null, id, sectionId)}
         title={section.title}
         body={section.body}
+        image={{
+          media: preview(section.imageMediaId),
+          alt: section.imageAlt,
+          caption: section.imageCaption,
+        }}
+        audio={{ media: preview(section.audioMediaId), title: section.audioTitle }}
       />
     </div>
   );

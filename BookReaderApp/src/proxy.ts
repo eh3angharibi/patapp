@@ -29,6 +29,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals and static files.
-  matcher: ["/((?!_next/|favicon.ico|.*\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff2?|mp3|m4a)$).*)"],
+  // Skip Next internals and static files. The upload route is skipped too: proxy buffers request
+  // bodies (10MB by default) and would cut large audio files; that route checks access itself.
+  matcher: [
+    "/((?!_next/|favicon.ico|api/admin/media$|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|woff2?|mp3|m4a)$).*)",
+  ],
 };

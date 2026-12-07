@@ -176,6 +176,7 @@ export default async function PathPage({ params }: Props) {
                   kind={step.kind}
                   title={step.title}
                   author={step.author}
+                  coverId={step.coverMediaId}
                   className="hidden w-16 sm:flex sm:grid"
                 />
               </Link>

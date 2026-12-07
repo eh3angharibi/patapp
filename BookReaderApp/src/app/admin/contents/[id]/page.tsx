@@ -15,6 +15,7 @@ import { KIND_LABEL, TRACK_KIND_LABEL } from "@/lib/labels";
 import { toPersianDigits } from "@/lib/persian";
 import { db } from "@/server/db";
 import { getContentForEdit } from "@/server/services/admin/contents";
+import { getMediaPreviews } from "@/server/services/admin/media";
 import {
   addSectionAction,
   deleteContentAction,
@@ -63,6 +64,7 @@ export default async function EditContentPage({ params }: Props) {
   const data = await load(id);
   if (!data) notFound();
   const { content, sections, inTracks } = data;
+  const previews = await getMediaPreviews(db, [content.coverMediaId]);
   const published = content.status === "published";
 
   return (
@@ -196,6 +198,7 @@ export default async function EditContentPage({ params }: Props) {
             author: content.author ?? "",
             excerpt: content.excerpt,
             level: content.level,
+            cover: (content.coverMediaId && previews.get(content.coverMediaId)) || null,
           }}
         />
       </Panel>

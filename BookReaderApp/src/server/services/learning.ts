@@ -37,6 +37,7 @@ const contentCardColumns = {
   excerpt: contents.excerpt,
   level: contents.level,
   readMinutes: contents.readMinutes,
+  coverMediaId: contents.coverMediaId,
 };
 
 // ---------------------------------------------------------------------------
@@ -307,6 +308,11 @@ export async function getReadable(db: Db, slug: string, userId: string) {
         position: contentSections.position,
         title: contentSections.title,
         body: contentSections.body,
+        imageMediaId: contentSections.imageMediaId,
+        imageAlt: contentSections.imageAlt,
+        imageCaption: contentSections.imageCaption,
+        audioMediaId: contentSections.audioMediaId,
+        audioTitle: contentSections.audioTitle,
       })
       .from(contentSections)
       .where(eq(contentSections.contentId, content.id))

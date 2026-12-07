@@ -2,12 +2,14 @@
 
 import { Check } from "lucide-react";
 import { useActionState } from "react";
+import { MediaField } from "@/components/admin/media-field";
 import { describedBy, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Textarea } from "@/components/ui/textarea";
 import { KIND_LABEL, LEVEL_LABEL } from "@/lib/labels";
+import type { MediaPreview } from "@/lib/media";
 
 type State = { ok?: boolean; message?: string; errors?: Record<string, string> };
 export type ContentDefaults = {
@@ -18,6 +20,7 @@ export type ContentDefaults = {
   author: string;
   excerpt: string;
   level: string;
+  cover: MediaPreview | null;
 };
 
 export function ContentForm({
@@ -93,6 +96,14 @@ export function ContentForm({
           {...describedBy("excerpt", e.excerpt, "hint")}
         />
       </Field>
+      <MediaField
+        kind="image"
+        name="coverMediaId"
+        label="تصویر جلد (اختیاری)"
+        initial={d?.cover ?? null}
+        hint="عمودی با نسبت ۳ به ۴، مثل جلد کتاب. بعد از بارگذاری، فرم را ذخیره کنید."
+        error={e.coverMediaId}
+      />
       <Field
         id="slug"
         label="نشانی (اختیاری)"

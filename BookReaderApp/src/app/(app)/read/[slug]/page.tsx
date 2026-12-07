@@ -1,4 +1,12 @@
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CircleCheck, Clock3 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  BookmarkCheck,
+  CircleCheck,
+  Clock3,
+  Headphones,
+} from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +18,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { KIND_LABEL, LEVEL_LABEL, SLUG_RE } from "@/lib/labels";
+import { mediaUrl } from "@/lib/media";
 import { toPersianDigits } from "@/lib/persian";
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/server/auth/session";
@@ -100,7 +109,12 @@ export default async function ReaderPage({ params, searchParams }: Props) {
           <Card className="space-y-4 p-5">
             <p className="text-sm font-bold text-highlight">گام بعدی مسیر «{next.trackTitle}»</p>
             <div className="flex items-center gap-4">
-              <ContentThumb kind={next.kind} title={next.title} author={next.author} />
+              <ContentThumb
+                kind={next.kind}
+                title={next.title}
+                author={next.author}
+                coverId={next.coverMediaId}
+              />
               <div className="min-w-0 space-y-1">
                 <Badge variant={next.kind === "book_summary" ? "primary" : "neutral"}>
                   {KIND_LABEL[next.kind]}
@@ -165,7 +179,15 @@ export default async function ReaderPage({ params, searchParams }: Props) {
         {bookmark}
       </div>
 
-      <header className="space-y-3 border-b pb-5 sm:pb-6">
+      <header className="flow-root space-y-3 border-b pb-5 sm:pb-6">
+        {content.coverMediaId && (
+          // eslint-disable-next-line @next/next/no-img-element -- served by our auth-checked route
+          <img
+            src={mediaUrl(content.coverMediaId)}
+            alt=""
+            className="float-end ms-4 mb-2 aspect-[3/4] w-20 rounded-md bg-surface-sunken object-cover shadow-card sm:w-28"
+          />
+        )}
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant={content.kind === "book_summary" ? "primary" : "neutral"}>
             {KIND_LABEL[content.kind]}
@@ -222,6 +244,37 @@ export default async function ReaderPage({ params, searchParams }: Props) {
 
       <section className="space-y-5">
         <h2 className="text-xl leading-9 font-black">{section.title}</h2>
+        {section.audioMediaId && (
+          <div className="space-y-2 rounded-xl border bg-surface p-3 shadow-card">
+            <p className="flex items-center gap-2 text-sm font-bold">
+              <Headphones className="size-4 text-muted-foreground" aria-hidden />
+              {section.audioTitle || "نسخه صوتی این بخش"}
+            </p>
+            <audio
+              controls
+              preload="none"
+              src={mediaUrl(section.audioMediaId)}
+              className="w-full"
+            />
+          </div>
+        )}
+        {section.imageMediaId && (
+          <figure className="space-y-2">
+            {/* eslint-disable-next-line @next/next/no-img-element -- served by our auth-checked route */}
+            <img
+              src={mediaUrl(section.imageMediaId)}
+              alt={section.imageAlt}
+              loading="lazy"
+              decoding="async"
+              className="w-full rounded-lg border bg-surface-sunken"
+            />
+            {section.imageCaption && (
+              <figcaption className="text-center text-sm text-muted-foreground">
+                {section.imageCaption}
+              </figcaption>
+            )}
+          </figure>
+        )}
         <RichText doc={section.body} />
       </section>
 
