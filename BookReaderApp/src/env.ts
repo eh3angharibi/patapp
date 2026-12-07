@@ -1,3 +1,4 @@
+import path from "node:path";
 import { z } from "zod";
 
 /**
@@ -36,6 +37,15 @@ const schema = z
     /** Comma-separated mobiles that become admins when they first sign up. */
     ADMIN_PHONES: phoneList,
 
+    /**
+     * `1` lets a production build run on this machine with PGlite and console SMS, to try the
+     * real build before deploying. Only accepted when APP_URL is localhost.
+     */
+    LOCAL_PREVIEW: z
+      .enum(["0", "1"])
+      .default("0")
+      .transform((v) => v === "1"),
+
     /** `console` prints codes to the server log (development only). */
     SMS_PROVIDER: z.enum(["console", "melipayamak"]).default("console"),
     MELIPAYAMAK_USERNAME: z.string().optional(),
@@ -44,7 +54,15 @@ const schema = z
     MELIPAYAMAK_PATTERN_ID: z.coerce.number().int().positive().optional(),
   })
   .superRefine((e, ctx) => {
-    const prod = e.NODE_ENV === "production";
+    if (e.LOCAL_PREVIEW && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(e.APP_URL)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["LOCAL_PREVIEW"],
+        message: "is only allowed when APP_URL is localhost",
+      });
+    }
+    // A local preview is a production build with the development database and SMS driver.
+    const prod = e.NODE_ENV === "production" && !e.LOCAL_PREVIEW;
     if (prod && e.DATABASE_URL.startsWith("pglite:")) {
       ctx.addIssue({
         code: "custom",
@@ -52,7 +70,16 @@ const schema = z
         message: "must be a real Postgres URL in production",
       });
     }
-    if (prod && !e.BETTER_AUTH_SECRET) {
+    // The standalone server changes its working directory to .next/standalone, so a relative
+    // folder would end up inside the build output and be lost on the next deploy.
+    if (prod && !path.isAbsolute(e.STORAGE_DIR)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["STORAGE_DIR"],
+        message: "must be an absolute path in production",
+      });
+    }
+    if (e.NODE_ENV === "production" && !e.BETTER_AUTH_SECRET) {
       ctx.addIssue({
         code: "custom",
         path: ["BETTER_AUTH_SECRET"],

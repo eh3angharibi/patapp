@@ -17,7 +17,7 @@ BookReaderApp/.data/
 BookReaderApp/storage/
 BookReaderApp/public/uploads/
 
-# legacy database dump (kept locally for the Mongo migration, not committed)
+# legacy database dump (no longer used; moved to backups)
 BookReaderApp/database/
 
 # env files: never commit secrets

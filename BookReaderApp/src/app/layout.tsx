@@ -12,9 +12,9 @@ const vazirmatn = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "روشن راه مدیران", template: "%s | روشن راه مدیران" },
-  description: "پلتفرم مطالعه و یادگیری آنلاین برای مدیران",
-  applicationName: "روشن راه مدیران",
+  title: { default: "پات؛ هر روز، یک حرکت بهتر", template: "%s | پات" },
+  description: "پات: یادگیری روزانه و گام‌به‌گام مدیریت، با مسیرهای منظم و گزارش روشن از پیشرفت.",
+  applicationName: "پات",
 };
 
 export const viewport: Viewport = {

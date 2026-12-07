@@ -17,7 +17,7 @@ export default async function ProfilePage() {
   const { user } = await requireUser();
   const report = await getLearnerReport(db, user.id);
   const rows = [
-    ["زمان کل مطالعه", formatDuration(report.totalSeconds)],
+    ["زمان کل مطالعه", report.totalSeconds ? formatDuration(report.totalSeconds) : "—"],
     ["روزهای فعال", toPersianDigits(report.activeDays)],
     ["کتاب‌های خوانده‌شده", toPersianDigits(report.booksDone)],
     ["مقاله‌های خوانده‌شده", toPersianDigits(report.articlesDone)],

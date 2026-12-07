@@ -87,7 +87,7 @@ export default function DesignSystemPage() {
 
       <main className="mx-auto max-w-6xl space-y-14 px-4 py-10">
         <div className="space-y-3">
-          <h1 className="text-display">سیستم طراحی «راه»</h1>
+          <h1 className="text-display">سیستم طراحی پات</h1>
           <p className="max-w-2xl text-muted-foreground">
             برای مدیران امروز و فردا: آرام، دقیق و قابل‌اعتماد. کاغذ و جوهر به‌عنوان پایه، یک رنگ
             برند (سرمه‌ای) و رنگ فقط جایی که معنا دارد. پیشرفت با گزارش و مسیر نشان داده می‌شود، نه

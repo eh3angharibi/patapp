@@ -57,11 +57,7 @@ export default async function DashboardPage() {
         <h1 className="text-display">سلام {firstName}</h1>
       </header>
 
-      <Section
-        id="report"
-        title="گزارش شما"
-        description="فعالیت شما در روشن راه، از ابتدا تا امروز."
-      >
+      <Section id="report" title="گزارش شما" description="فعالیت شما در پات، از ابتدا تا امروز.">
         <ReportCard report={report} />
       </Section>
 

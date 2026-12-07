@@ -40,7 +40,12 @@ export function WeekChart({ week }: { week: { day: string; seconds: number }[] }
       </div>
       <figcaption className="sr-only">
         زمان مطالعه هفت روز اخیر:{" "}
-        {week.map((d) => `${persianWeekdayShort(d.day)} ${formatDuration(d.seconds)}`).join("، ")}
+        {week
+          .map(
+            (d) =>
+              `${persianWeekdayShort(d.day)}: ${d.seconds ? formatDuration(d.seconds) : "بدون مطالعه"}`,
+          )
+          .join("، ")}
       </figcaption>
     </figure>
   );

@@ -1,5 +1,5 @@
 {
-  "name": "roshan-rah",
+  "name": "pat",
   "version": "2.0.0",
   "private": true,
   "type": "module",
@@ -21,7 +21,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
-    "user:role": "tsx scripts/make-admin.ts"
+    "user:role": "tsx scripts/make-admin.ts",
+    "preview": "tsx scripts/preview.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

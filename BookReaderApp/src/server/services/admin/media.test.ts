@@ -41,7 +41,7 @@ const upload = (data: Uint8Array, name = "file.bin", extra: { durationSec?: numb
   storeUpload(db, storage, ADMIN, { body: chunked(data), originalName: name, ...extra });
 
 beforeAll(async () => {
-  root = await mkdtemp(path.join(tmpdir(), "roshan-media-"));
+  root = await mkdtemp(path.join(tmpdir(), "pat-media-"));
   storage = createLocalStorage(root);
   await runMigrations("pglite:memory", db);
   await db.insert(users).values({ id: ADMIN, name: "مدیر", email: "a@x.local", role: "admin" });

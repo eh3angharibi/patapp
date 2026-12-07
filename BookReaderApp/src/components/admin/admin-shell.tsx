@@ -14,7 +14,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <LogoMark />
           <span className="leading-tight">
             <span className="block font-black">پنل مدیریت</span>
-            <span className="block text-xs text-muted-foreground">روشن راه مدیران</span>
+            <span className="block text-xs text-muted-foreground">پات</span>
           </span>
         </div>
         <AdminSideNav />

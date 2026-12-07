@@ -27,7 +27,10 @@ export function ReportCard({ report }: { report: LearnerReport }) {
               <span className="text-muted-foreground">{total.unit}</span>
             </p>
             <p className="text-xs text-muted-foreground">
-              این هفته: {formatDuration(report.weekSeconds)}
+              این هفته:{" "}
+              {report.weekSeconds
+                ? formatDuration(report.weekSeconds)
+                : "هنوز مطالعه‌ای نداشته‌اید"}
             </p>
           </div>
           <div className="space-y-1.5 text-end text-xs text-muted-foreground">

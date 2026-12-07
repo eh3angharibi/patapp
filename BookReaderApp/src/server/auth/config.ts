@@ -38,7 +38,7 @@ export function createAuth(opts: AuthOptions) {
   const adminPhones = new Set(opts.adminPhones ?? []);
 
   return betterAuth({
-    appName: "روشن راه مدیران",
+    appName: "پات",
     secret: opts.secret,
     baseURL: opts.baseURL,
     trustedOrigins: opts.trustedOrigins,
