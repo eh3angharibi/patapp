@@ -147,9 +147,10 @@
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.625rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.25rem;
+  --radius-xl: 0.875rem;
+  /* App surfaces: cards and sheets are soft and rounded, like a native app. */
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
 
   --animate-rise: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 
@@ -159,7 +160,8 @@
       opacity: 0;
     }
     100% {
-      transform: translateY(0);
+      /* none, not translateY(0): a lingering transform would trap position:fixed children. */
+      transform: none;
       opacity: 1;
     }
   }
@@ -253,7 +255,9 @@
   --color-ring: var(--ring);
 
   --shadow-card: 0 1px 2px var(--shadow-color), 0 6px 20px -14px var(--shadow-color);
+  --shadow-soft: 0 1px 1px var(--shadow-color), 0 10px 30px -18px var(--shadow-color);
   --shadow-float: 0 16px 40px -16px var(--shadow-color);
+  --shadow-cover: 0 2px 4px oklch(0 0 0 / 0.12), 0 14px 28px -14px oklch(0 0 0 / 0.45);
 }
 
 @layer base {
@@ -285,6 +289,24 @@
       animation-iteration-count: 1 !important;
       transition-duration: 1ms !important;
     }
+  }
+}
+
+/* Tap feedback for app-like cards and buttons. */
+@utility pressable {
+  transition-property: transform, background-color, border-color, box-shadow;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  &:active {
+    transform: scale(0.975);
+  }
+}
+
+/* Horizontal shelves that scroll without a visible scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

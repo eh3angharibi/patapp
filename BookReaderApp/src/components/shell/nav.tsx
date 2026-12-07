@@ -29,9 +29,9 @@ export function SideNav() {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex h-11 items-center gap-3 rounded-lg px-3 text-[0.95rem] transition-colors [&_svg]:size-5",
+              "flex h-11 items-center gap-3 rounded-xl px-3 text-[0.95rem] transition-colors [&_svg]:size-5",
               active
-                ? "bg-surface-sunken font-bold text-foreground before:absolute before:inset-y-2.5 before:start-0 before:w-[3px] before:rounded-full before:bg-highlight"
+                ? "bg-primary-soft font-bold text-primary-soft-foreground"
                 : "text-muted-foreground hover:bg-surface-sunken hover:text-foreground",
             )}
           >
@@ -44,7 +44,10 @@ export function SideNav() {
   );
 }
 
-/** Mobile: tab bar fixed to the bottom, above the home indicator. */
+/**
+ * Mobile: a floating tab bar above the home indicator. The active tab gets a
+ * pill behind its icon, as in native apps.
+ */
 export function BottomNav() {
   const pathname = usePathname();
   const isActive = useIsActive();
@@ -52,9 +55,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="ناوبری اصلی"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="pointer-events-auto mx-auto grid max-w-md grid-cols-4 rounded-[1.75rem] border border-border/70 bg-surface/85 p-1.5 shadow-float backdrop-blur-xl backdrop-saturate-150">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item);
           const Icon = item.icon;
@@ -64,11 +67,18 @@ export function BottomNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-16 flex-col items-center justify-center gap-1 text-xs transition-colors active:bg-surface-sunken [&_svg]:size-6",
+                  "flex h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[0.7rem] transition-colors",
                   active ? "font-bold text-primary" : "text-muted-foreground",
                 )}
               >
-                <Icon strokeWidth={active ? 2.2 : 1.7} />
+                <span
+                  className={cn(
+                    "grid h-7 w-14 place-items-center rounded-full transition-colors [&_svg]:size-[1.3rem]",
+                    active && "bg-primary-soft",
+                  )}
+                >
+                  <Icon strokeWidth={active ? 2.3 : 1.8} />
+                </span>
                 {item.label}
               </Link>
             </li>

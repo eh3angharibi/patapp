@@ -1,7 +1,6 @@
-import { CircleCheck, Clock3, Newspaper } from "lucide-react";
+import { CircleCheck, Clock3 } from "lucide-react";
 import Link from "next/link";
 import { BookCover } from "@/components/learn/book-cover";
-import { Badge } from "@/components/ui/badge";
 import { KIND_LABEL, LEVEL_LABEL, type ContentKind, type ContentLevel } from "@/lib/labels";
 import { toPersianDigits } from "@/lib/persian";
 import { mediaUrl } from "@/lib/media";
@@ -38,7 +37,7 @@ export function ContentThumb({
   kind: ContentKind;
   title: string;
   author: string | null;
-  /** Uploaded cover; without one, books get a typographic cover and articles an icon. */
+  /** Uploaded cover; without one, a typographic cover in the title's tone. */
   coverId?: string | null;
   className?: string;
 }) {
@@ -51,39 +50,94 @@ export function ContentThumb({
         loading="lazy"
         decoding="async"
         className={cn(
-          "aspect-[3/4] w-14 shrink-0 rounded-md bg-surface-sunken object-cover shadow-card",
+          "aspect-[3/4] w-14 shrink-0 rounded-md bg-surface-sunken object-cover shadow-cover",
           className,
         )}
       />
     );
   }
-  return kind === "book_summary" ? (
+  return (
     <BookCover
+      kind={kind}
       title={title}
       author={author}
       tone={coverTone(title)}
       className={cn("w-14", className)}
     />
-  ) : (
-    <span
-      aria-hidden
-      className={cn(
-        "grid aspect-[3/4] w-14 shrink-0 place-items-center rounded-md border bg-surface-sunken text-muted-foreground",
-        className,
+  );
+}
+
+function progressOf(item: ContentRowData) {
+  if (item.completedAt) return 100;
+  return item.sectionsTotal ? (item.sectionsDone / item.sectionsTotal) * 100 : 0;
+}
+
+/** Status line under a title: done, part-read, or the reading time. */
+function Meta({ item, className }: { item: ContentRowData; className?: string }) {
+  const started = item.sectionsDone > 0 && !item.completedAt;
+  return (
+    <p className={cn("flex items-center gap-1 text-xs text-muted-foreground", className)}>
+      {item.completedAt ? (
+        <span className="flex items-center gap-1 font-bold text-success">
+          <CircleCheck className="size-3.5" /> خوانده شد
+        </span>
+      ) : started ? (
+        <span className="font-bold text-highlight">
+          {toPersianDigits(item.sectionsDone)} از {toPersianDigits(item.sectionsTotal)} بخش
+        </span>
+      ) : (
+        <>
+          <Clock3 className="size-3.5" /> {toPersianDigits(item.readMinutes)} دقیقه
+        </>
       )}
-    >
-      <Newspaper className="size-5" />
+    </p>
+  );
+}
+
+/** A thin bar along the bottom of a cover, shown once reading has started. */
+function CoverProgress({ value }: { value: number }) {
+  if (value <= 0) return null;
+  return (
+    <span className="absolute inset-x-2 bottom-2 h-1 overflow-hidden rounded-full bg-black/30">
+      <span
+        className={cn("block h-full rounded-full", value >= 100 ? "bg-sage-300" : "bg-brass-300")}
+        style={{ width: `${value}%` }}
+      />
     </span>
   );
 }
 
-/** A content in lists (library, saved). */
+/** Cover-first tile for shelves and grids (home, library, saved). */
+export function ContentTile({ item, className }: { item: ContentRowData; className?: string }) {
+  return (
+    <Link href={`/read/${item.slug}`} className={cn("group block pressable space-y-2", className)}>
+      <span className="relative block">
+        <ContentThumb
+          kind={item.kind}
+          title={item.title}
+          author={item.author}
+          coverId={item.coverMediaId}
+          className="w-full rounded-xl"
+        />
+        <CoverProgress value={progressOf(item)} />
+      </span>
+      <span className="block space-y-0.5 px-0.5">
+        <span className="line-clamp-2 text-sm leading-6 font-bold">{item.title}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {item.author ?? `${KIND_LABEL[item.kind]} · ${LEVEL_LABEL[item.level]}`}
+        </span>
+        <Meta item={item} className="pt-0.5" />
+      </span>
+    </Link>
+  );
+}
+
+/** A content as a compact list row. */
 export function ContentRow({ item, href }: { item: ContentRowData; href?: string }) {
-  const started = item.sectionsDone > 0 && !item.completedAt;
   return (
     <Link
       href={(href ?? `/read/${item.slug}`) as `/read/${string}`}
-      className="flex gap-4 rounded-xl border bg-surface p-3 shadow-card transition-colors hover:border-border-strong"
+      className="flex pressable items-center gap-4 rounded-2xl bg-surface p-3 shadow-soft"
     >
       <ContentThumb
         kind={item.kind}
@@ -91,29 +145,13 @@ export function ContentRow({ item, href }: { item: ContentRowData; href?: string
         author={item.author}
         coverId={item.coverMediaId}
       />
-      <div className="min-w-0 flex-1 space-y-1.5 py-0.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant={item.kind === "book_summary" ? "primary" : "neutral"}>
-            {KIND_LABEL[item.kind]}
-          </Badge>
-          <Badge variant="outline">{LEVEL_LABEL[item.level]}</Badge>
-        </div>
-        <h3 className="leading-snug font-black">{item.title}</h3>
-        {item.author && <p className="text-sm text-muted-foreground">{item.author}</p>}
-        <p className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Clock3 className="size-3.5" /> {toPersianDigits(item.readMinutes)} دقیقه
-          </span>
-          {item.completedAt ? (
-            <span className="flex items-center gap-1 font-bold text-success">
-              <CircleCheck className="size-3.5" /> خوانده شد
-            </span>
-          ) : started ? (
-            <span className="font-bold text-highlight">
-              {toPersianDigits(item.sectionsDone)} از {toPersianDigits(item.sectionsTotal)} بخش
-            </span>
-          ) : null}
+      <div className="min-w-0 flex-1 space-y-1">
+        <p className="text-xs text-muted-foreground">
+          {KIND_LABEL[item.kind]} · {LEVEL_LABEL[item.level]}
         </p>
+        <h3 className="leading-snug font-black">{item.title}</h3>
+        {item.author && <p className="truncate text-sm text-muted-foreground">{item.author}</p>}
+        <Meta item={item} />
       </div>
     </Link>
   );

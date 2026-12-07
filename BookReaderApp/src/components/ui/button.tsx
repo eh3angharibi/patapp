@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * - ghost / link  low emphasis
  * - danger     destructive
  */
-export const buttonVariants = cva(
+const buttonBase = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 font-bold whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-[1.125rem] [&_svg]:shrink-0",
   {
     variants: {
@@ -36,7 +36,10 @@ export const buttonVariants = cva(
   },
 );
 
-export type ButtonProps = ComponentProps<"button"> & VariantProps<typeof buttonVariants>;
+/** Class names for a button; a `className` passed in wins over the variant's (e.g. `rounded-full`). */
+export const buttonVariants = (...args: Parameters<typeof buttonBase>) => cn(buttonBase(...args));
+
+export type ButtonProps = ComponentProps<"button"> & VariantProps<typeof buttonBase>;
 
 export function Button({ className, variant, size, type = "button", ...props }: ButtonProps) {
   return (

@@ -1,38 +1,77 @@
-import { ShieldCheck } from "lucide-react";
+import {
+  BookOpenText,
+  CalendarCheck2,
+  ChevronLeft,
+  Clock3,
+  Flame,
+  LayoutDashboard,
+  Newspaper,
+  ShieldCheck,
+  type LucideIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SignOutButton } from "@/components/layout/sign-out-button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { WeekChart } from "@/components/learn/week-chart";
+import { PageHeader } from "@/components/shell/app-bar";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { toPersianDigits } from "@/lib/persian";
-import { formatDuration } from "@/lib/time";
+import { durationParts } from "@/lib/time";
+import { cn } from "@/lib/utils";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { getLearnerReport } from "@/server/services/learning";
 
 export const metadata: Metadata = { title: "پروفایل" };
 
+function Stat({
+  icon: Icon,
+  value,
+  unit,
+  label,
+  className,
+}: {
+  icon: LucideIcon;
+  value: string;
+  unit?: string;
+  label: string;
+  className?: string;
+}) {
+  return (
+    <div className="space-y-2 rounded-2xl bg-surface p-4 shadow-soft">
+      <span className={cn("grid size-9 place-items-center rounded-xl", className)}>
+        <Icon className="size-[1.125rem]" aria-hidden />
+      </span>
+      <p className="flex items-baseline gap-1">
+        <span className="figures text-2xl font-black">{value}</span>
+        {unit && <span className="text-sm text-muted-foreground">{unit}</span>}
+      </p>
+      <p className="text-xs text-muted-foreground">{label}</p>
+    </div>
+  );
+}
+
 export default async function ProfilePage() {
   const { user } = await requireUser();
   const report = await getLearnerReport(db, user.id);
-  const rows = [
-    ["زمان کل مطالعه", report.totalSeconds ? formatDuration(report.totalSeconds) : "—"],
-    ["روزهای فعال", toPersianDigits(report.activeDays)],
-    ["کتاب‌های خوانده‌شده", toPersianDigits(report.booksDone)],
-    ["مقاله‌های خوانده‌شده", toPersianDigits(report.articlesDone)],
-  ];
+  const total = durationParts(report.totalSeconds);
 
   return (
-    <div className="mx-auto max-w-lg space-y-5">
-      <Card className="flex items-center gap-4 p-5">
-        <Avatar name={user.name} className="size-14 text-xl" />
-        <div className="min-w-0 space-y-1">
-          <h1 className="truncate text-xl font-black">{user.name}</h1>
-          <p className="text-sm text-muted-foreground" dir="ltr">
+    <div className="mx-auto max-w-2xl space-y-6">
+      <PageHeader title="پروفایل" className="lg:hidden" />
+
+      <section className="flex flex-col items-center gap-3 pt-2 text-center">
+        <Avatar name={user.name} className="size-20 text-3xl shadow-soft" />
+        <div className="space-y-1">
+          <h2 className="text-xl font-black">{user.name}</h2>
+          <p className="figures text-sm text-muted-foreground" dir="ltr">
             {toPersianDigits(user.phoneNumber ?? "")}
           </p>
-          <div className="flex flex-wrap gap-1.5">
+        </div>
+        {(user.role === "admin" || !user.phoneNumberVerified) && (
+          <div className="flex flex-wrap justify-center gap-1.5">
             {user.role === "admin" && (
               <Badge variant="primary">
                 <ShieldCheck /> مدیر سامانه
@@ -40,22 +79,69 @@ export default async function ProfilePage() {
             )}
             {!user.phoneNumberVerified && <Badge variant="highlight">شماره تأییدنشده</Badge>}
           </div>
+        )}
+      </section>
+
+      <section aria-label="آمار مطالعه" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat
+          icon={Flame}
+          value={toPersianDigits(report.streak)}
+          unit="روز"
+          label="روزهای پیاپی"
+          className="bg-highlight-soft text-highlight-soft-foreground"
+        />
+        <Stat
+          icon={Clock3}
+          value={total.value}
+          unit={total.unit}
+          label="زمان کل مطالعه"
+          className="bg-primary-soft text-primary-soft-foreground"
+        />
+        <Stat
+          icon={BookOpenText}
+          value={toPersianDigits(report.booksDone)}
+          label="کتاب خوانده‌شده"
+          className="bg-success-soft text-success-soft-foreground"
+        />
+        <Stat
+          icon={Newspaper}
+          value={toPersianDigits(report.articlesDone)}
+          label="مقاله خوانده‌شده"
+          className="bg-surface-sunken text-muted-foreground"
+        />
+      </section>
+
+      <section aria-labelledby="week" className="space-y-3 rounded-2xl bg-surface p-4 shadow-soft">
+        <div className="flex items-baseline justify-between">
+          <h2 id="week" className="font-black">
+            هفت روز اخیر
+          </h2>
+          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+            <CalendarCheck2 className="size-3.5" aria-hidden />
+            {toPersianDigits(report.activeDays)} روز فعال تا امروز
+          </span>
         </div>
-      </Card>
+        <WeekChart week={report.week} />
+      </section>
 
-      <Card className="divide-y">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex items-center justify-between px-5 py-3.5 text-sm">
-            <span className="text-muted-foreground">{label}</span>
-            <span className="figures font-bold">{value}</span>
-          </div>
-        ))}
-      </Card>
+      <section
+        aria-label="تنظیمات"
+        className="overflow-hidden rounded-2xl bg-surface p-1.5 shadow-soft"
+      >
+        {user.role === "admin" && (
+          <Link
+            href="/admin"
+            className="flex h-12 items-center gap-3 rounded-xl px-3 hover:bg-surface-sunken active:bg-surface-sunken"
+          >
+            <LayoutDashboard className="size-5 text-muted-foreground" aria-hidden />
+            <span className="flex-1">پنل مدیریت</span>
+            <ChevronLeft className="size-5 text-muted-foreground" aria-hidden />
+          </Link>
+        )}
+        <ThemeToggle withLabel className="h-12 rounded-xl px-3 font-normal text-foreground" />
+      </section>
 
-      <Card className="space-y-2 p-3">
-        <ThemeToggle withLabel />
-        <SignOutButton />
-      </Card>
+      <SignOutButton />
     </div>
   );
 }

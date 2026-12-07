@@ -12,7 +12,7 @@ export function SignOutButton() {
   return (
     <Button
       variant="secondary"
-      className="w-full text-danger"
+      className="h-12 w-full rounded-2xl border-0 text-danger shadow-soft"
       disabled={pending}
       onClick={async () => {
         setPending(true);

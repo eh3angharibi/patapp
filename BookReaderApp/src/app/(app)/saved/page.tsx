@@ -1,9 +1,11 @@
 import { Bookmark } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ContentRow } from "@/components/learn/content-row";
+import { ContentTile } from "@/components/learn/content-row";
+import { PageHeader } from "@/components/shell/app-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { toPersianDigits } from "@/lib/persian";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { listLibrary } from "@/server/services/learning";
@@ -15,27 +17,30 @@ export default async function SavedPage() {
   const items = await listLibrary(db, user.id, { onlyBookmarked: true });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-display">نشان‌شده‌ها</h1>
-        <p className="text-muted-foreground">مطالبی که برای مرور یا مطالعه بعدی نگه داشته‌اید.</p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        title="نشان‌شده‌ها"
+        subtitle={items.length ? `${toPersianDigits(items.length)} عنوان` : undefined}
+      />
       {items.length === 0 ? (
         <EmptyState
           icon={Bookmark}
           title="هنوز چیزی نشان نکرده‌اید"
-          description="در صفحه هر مقاله یا خلاصه کتاب، با دکمه «نشان کن» آن را اینجا نگه دارید."
+          description="هنگام خواندن، با دکمه نشان بالای صفحه هر مطلب را برای بعد اینجا نگه دارید."
           action={
-            <Link href="/library" className={buttonVariants({ variant: "secondary" })}>
+            <Link
+              href="/library"
+              className={buttonVariants({ variant: "secondary", className: "rounded-full" })}
+            >
               رفتن به کتابخانه
             </Link>
           }
         />
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {items.map((item) => (
             <li key={item.id}>
-              <ContentRow item={item} />
+              <ContentTile item={item} />
             </li>
           ))}
         </ul>

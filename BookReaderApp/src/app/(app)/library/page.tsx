@@ -1,7 +1,8 @@
-import { Library } from "lucide-react";
+import { LibraryBig } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
-import { ContentRow } from "@/components/learn/content-row";
+import { ContentTile } from "@/components/learn/content-row";
+import { PageHeader } from "@/components/shell/app-bar";
 import { EmptyState } from "@/components/ui/empty-state";
 import { toPersianDigits } from "@/lib/persian";
 import { cn } from "@/lib/utils";
@@ -28,16 +29,13 @@ export default async function LibraryPage({
   const items = await listLibrary(db, user.id, { kind });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-display">کتابخانه</h1>
-        <p className="text-muted-foreground">همه مقاله‌ها و خلاصه کتاب‌ها، تازه‌ترین در ابتدا.</p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader
+        title="کتابخانه"
+        subtitle={items.length ? `${toPersianDigits(items.length)} عنوان` : undefined}
+      />
 
-      <nav
-        aria-label="فیلتر نوع"
-        className="flex gap-1 rounded-lg bg-surface-sunken p-0.5 sm:w-fit"
-      >
+      <nav aria-label="فیلتر نوع" className="-mx-4 no-scrollbar flex gap-2 overflow-x-auto px-4">
         {FILTERS.map((f) => {
           const active = f.key === kind;
           return (
@@ -46,10 +44,10 @@ export default async function LibraryPage({
               href={(f.key ? `/library?kind=${f.key}` : "/library") as Route}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-11 flex-1 items-center justify-center rounded-md px-4 text-sm transition-colors",
+                "flex h-10 shrink-0 pressable items-center rounded-full px-4 text-sm",
                 active
-                  ? "bg-surface font-bold text-foreground shadow-card"
-                  : "text-muted-foreground hover:text-foreground",
+                  ? "bg-primary font-bold text-primary-foreground"
+                  : "bg-surface text-muted-foreground shadow-soft hover:text-foreground",
               )}
             >
               {f.label}
@@ -60,21 +58,18 @@ export default async function LibraryPage({
 
       {items.length === 0 ? (
         <EmptyState
-          icon={Library}
+          icon={LibraryBig}
           title="چیزی پیدا نشد"
           description="هنوز محتوایی منتشر نشده است."
         />
       ) : (
-        <>
-          <p className="text-sm text-muted-foreground">{toPersianDigits(items.length)} مورد</p>
-          <ul className="space-y-3">
-            {items.map((item) => (
-              <li key={item.id}>
-                <ContentRow item={item} />
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {items.map((item) => (
+            <li key={item.id}>
+              <ContentTile item={item} />
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

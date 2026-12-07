@@ -2,14 +2,14 @@ import { ArrowLeft, Check, Clock3 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { createElement } from "react";
 import { ContentThumb } from "@/components/learn/content-row";
-import { TrackTile } from "@/components/learn/track-card";
-import { BackLink } from "@/components/ui/back-link";
-import { Badge } from "@/components/ui/badge";
+import { BackButton } from "@/components/shell/app-bar";
 import { buttonVariants } from "@/components/ui/button";
-import { ProgressRing } from "@/components/ui/progress-ring";
 import { KIND_LABEL, LEVEL_LABEL, SLUG_RE, TRACK_KIND_LABEL } from "@/lib/labels";
 import { toPersianDigits } from "@/lib/persian";
+import { TONES, toneOf } from "@/lib/tones";
+import { trackIcon } from "@/lib/track-icons";
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
@@ -41,127 +41,139 @@ export default async function PathPage({ params }: Props) {
   const pct = steps.length ? (done / steps.length) * 100 : 0;
   const focus = steps.find((s) => s.state === "in_progress" || s.state === "next");
   const finished = steps.length > 0 && done === steps.length;
+  const cta = focus && (
+    <Link
+      href={`/read/${focus.slug}?path=${track.slug}`}
+      className={buttonVariants({
+        size: "lg",
+        className: "h-13 w-full rounded-full shadow-float lg:w-auto",
+      })}
+    >
+      {done === 0 && focus.state === "next" ? "شروع مسیر" : "ادامه مسیر"} <ArrowLeft />
+    </Link>
+  );
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <BackLink href="/" label="خانه" />
-
-      <header className="space-y-4">
-        <div className="flex items-center gap-3">
-          <TrackTile
-            icon={track.icon}
-            tone={track.tone}
-            className="size-12 sm:size-14 [&_svg]:size-6"
-          />
-          <div className="min-w-0 space-y-0.5">
-            <p className="text-sm text-muted-foreground">{TRACK_KIND_LABEL[track.kind]}</p>
-            <h1 className="text-display">{track.title}</h1>
-          </div>
+      {/* hero: bleeds to the screen edges on phones, under the status bar */}
+      <header
+        className={cn(
+          "relative -mx-4 -mt-[calc(env(safe-area-inset-top)+0.75rem)] overflow-hidden rounded-b-[2rem] px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-6 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-0 lg:rounded-3xl lg:p-8",
+          TONES[toneOf(track.tone)].hero,
+        )}
+      >
+        {createElement(trackIcon(track.icon), {
+          "aria-hidden": true,
+          strokeWidth: 1.1,
+          className: "absolute -end-10 -bottom-10 size-56 opacity-10",
+        })}
+        <BackButton
+          href="/"
+          label="خانه"
+          className="relative bg-white/15 text-current shadow-none backdrop-blur-sm"
+        />
+        <div className="relative mt-6 space-y-2">
+          <p className="text-sm font-bold opacity-75">{TRACK_KIND_LABEL[track.kind]}</p>
+          <h1 className="text-[1.75rem] leading-tight font-black lg:text-display">{track.title}</h1>
+          <p className="max-w-xl text-sm leading-7 opacity-85">{track.description}</p>
         </div>
-        <p className="max-w-xl leading-7 text-muted-foreground">{track.description}</p>
-
-        <div className="flex items-center gap-3 rounded-xl border bg-surface p-3 sm:p-4">
-          <ProgressRing
-            value={pct}
-            size={52}
-            stroke={4}
-            label="پیشرفت مسیر"
-            barClassName={finished ? "stroke-success" : "stroke-primary"}
-          >
-            <span className="figures text-xs font-black">{toPersianDigits(Math.round(pct))}٪</span>
-          </ProgressRing>
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <p className="font-bold">
-              {toPersianDigits(done)} از {toPersianDigits(steps.length)} گام
-            </p>
-            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Clock3 className="size-4 shrink-0" />
+        <div className="relative mt-5 space-y-2">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-bold">
               {finished
-                ? "این مسیر را کامل کرده‌اید."
-                : `حدود ${toPersianDigits(minutesLeft)} دقیقه تا پایان`}
-            </p>
+                ? "مسیر کامل شد"
+                : `${toPersianDigits(done)} از ${toPersianDigits(steps.length)} گام`}
+            </span>
+            <span className="flex items-center gap-1 opacity-80">
+              <Clock3 className="size-4" aria-hidden />
+              {finished ? "آفرین!" : `حدود ${toPersianDigits(minutesLeft)} دقیقه`}
+            </span>
           </div>
-          {/* Wide screens: the action sits here. Phones: a bar above the tab bar. */}
-          <div className="hidden lg:block">
-            {focus && (
-              <Link
-                href={`/read/${focus.slug}?path=${track.slug}`}
-                className={buttonVariants({ size: "lg", className: "w-full lg:w-auto" })}
-              >
-                {done === 0 && focus.state === "next" ? "شروع مسیر" : "ادامه مسیر"} <ArrowLeft />
-              </Link>
-            )}
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(pct)}
+            aria-label="پیشرفت مسیر"
+            className="h-2 overflow-hidden rounded-full bg-white/20"
+          >
+            <div className="h-full rounded-full bg-white" style={{ width: `${pct}%` }} />
           </div>
         </div>
+        {cta && <div className="relative mt-5 hidden lg:block">{cta}</div>}
       </header>
 
-      <ol aria-label="گام‌های مسیر" className="relative">
+      <ol aria-label="گام‌های مسیر">
         {steps.map((step, i) => {
           const active = step.state === "next" || step.state === "in_progress";
           const last = i === steps.length - 1;
           return (
-            <li key={step.id} className="relative flex gap-3 pb-3 sm:gap-4 sm:pb-4">
+            <li key={step.id} className="relative flex gap-3 pb-3 sm:gap-4">
               {/* timeline rail */}
               {!last && (
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute start-[0.96875rem] top-11 bottom-0 w-px sm:start-[1.21875rem]",
-                    step.state === "done" ? "bg-success/50" : "bg-border-strong",
+                    "absolute start-[1.1875rem] top-12 bottom-1 w-0.5 rounded-full",
+                    step.state === "done" ? "bg-success/50" : "bg-border-strong/70",
                   )}
                 />
               )}
               <span
                 aria-hidden
                 className={cn(
-                  "relative z-10 mt-3 grid size-8 shrink-0 place-items-center rounded-full border text-sm font-black sm:mt-0 sm:size-10",
-                  step.state === "done" &&
-                    "border-success bg-success text-white dark:text-background",
-                  active &&
-                    "border-primary bg-primary text-primary-foreground ring-4 ring-primary/15",
-                  step.state === "upcoming" &&
-                    "border-border-strong bg-surface text-muted-foreground",
+                  "relative z-10 mt-4 grid size-10 shrink-0 place-items-center rounded-full text-sm font-black",
+                  step.state === "done" && "bg-success text-white dark:text-background",
+                  active && "bg-primary text-primary-foreground ring-4 ring-primary/20",
+                  step.state === "upcoming" && "bg-surface-sunken text-muted-foreground",
                 )}
               >
                 {step.state === "done" ? (
-                  <Check className="size-4 sm:size-5" />
+                  <Check className="size-5" />
                 ) : (
-                  toPersianDigits(step.position)
+                  <span className="figures">{toPersianDigits(step.position)}</span>
                 )}
               </span>
 
               <Link
                 href={`/read/${step.slug}?path=${track.slug}`}
                 className={cn(
-                  "group flex min-w-0 flex-1 gap-4 rounded-xl border bg-surface p-3.5 transition-colors hover:border-border-strong active:bg-surface-sunken sm:p-4",
-                  active && "border-primary/40 shadow-card",
+                  "flex min-w-0 flex-1 pressable items-center gap-3 rounded-2xl bg-surface p-3 shadow-soft",
+                  active && "ring-2 ring-primary/40",
+                  step.state === "done" && "opacity-85",
                 )}
               >
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs text-muted-foreground">
-                      گام {toPersianDigits(step.position)}
-                    </span>
-                    <Badge variant={step.kind === "book_summary" ? "primary" : "neutral"}>
-                      {KIND_LABEL[step.kind]}
-                    </Badge>
+                <ContentThumb
+                  kind={step.kind}
+                  title={step.title}
+                  author={step.author}
+                  coverId={step.coverMediaId}
+                  className="w-14"
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                    {KIND_LABEL[step.kind]}
                     {STATE_LABEL[step.state] && (
-                      <Badge variant={step.state === "done" ? "success" : "highlight"}>
-                        {STATE_LABEL[step.state]}
-                      </Badge>
+                      <span
+                        className={cn(
+                          "font-bold",
+                          step.state === "done" ? "text-success" : "text-highlight",
+                        )}
+                      >
+                        · {STATE_LABEL[step.state]}
+                      </span>
                     )}
-                  </div>
+                  </p>
                   <h2 className="leading-snug font-black">{step.title}</h2>
-                  {step.author && <p className="text-sm text-muted-foreground">{step.author}</p>}
                   {step.note && (
-                    <p className="text-sm text-muted-foreground">
-                      <span className="text-foreground/80">چرا این گام: </span>
+                    <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
                       {step.note}
                     </p>
                   )}
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <p className="flex flex-wrap items-center gap-x-2.5 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Clock3 className="size-3.5" /> {toPersianDigits(step.readMinutes)} دقیقه
+                      <Clock3 className="size-3.5" aria-hidden />
+                      {toPersianDigits(step.readMinutes)} دقیقه
                     </span>
                     <span>{LEVEL_LABEL[step.level]}</span>
                     {step.state === "in_progress" && (
@@ -172,29 +184,16 @@ export default async function PathPage({ params }: Props) {
                     )}
                   </p>
                 </div>
-                <ContentThumb
-                  kind={step.kind}
-                  title={step.title}
-                  author={step.author}
-                  coverId={step.coverMediaId}
-                  className="hidden w-16 sm:flex sm:grid"
-                />
               </Link>
             </li>
           );
         })}
       </ol>
 
-      {focus && (
-        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
-          {focus && (
-            <Link
-              href={`/read/${focus.slug}?path=${track.slug}`}
-              className={buttonVariants({ size: "lg", className: "w-full lg:w-auto" })}
-            >
-              {done === 0 && focus.state === "next" ? "شروع مسیر" : "ادامه مسیر"} <ArrowLeft />
-            </Link>
-          )}
+      {/* Phones: the main action floats above the tab bar, in thumb reach. */}
+      {cta && (
+        <div className="pointer-events-none sticky bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-20 lg:hidden">
+          <div className="pointer-events-auto">{cta}</div>
         </div>
       )}
     </div>
