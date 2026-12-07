@@ -1,40 +1,33 @@
+import { LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { StreakPill, XpPill } from "@/components/learn/stat-pill";
-import { Logo, LogoMark } from "@/components/layout/logo";
+import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Avatar } from "@/components/ui/avatar";
-import { LayoutDashboard } from "lucide-react";
+import { ActivityTracker } from "./activity-tracker";
 import { BottomNav, SideNav } from "./nav";
 
 type ShellUser = { name: string; role?: string | null };
-type ShellStats = { streakDays: number; activeToday: boolean; xp: number };
 
 /**
  * Learner app frame.
- * - mobile:  top bar with streak/XP + bottom tab bar
+ * - mobile:  slim top bar + bottom tab bar
  * - desktop: side rail with nav on the start (right) side
  */
-export function AppShell({
-  user,
-  stats,
-  children,
-}: {
-  user: ShellUser;
-  stats: ShellStats;
-  children: ReactNode;
-}) {
+export function AppShell({ user, children }: { user: ShellUser; children: ReactNode }) {
   return (
     <div className="min-h-dvh">
+      <ActivityTracker />
+
       {/* desktop side rail */}
-      <aside className="fixed inset-y-0 start-0 hidden w-64 flex-col gap-8 border-e-2 bg-background px-4 py-6 lg:flex">
+      <aside className="fixed inset-y-0 start-0 hidden w-60 flex-col gap-8 border-e bg-surface px-3 py-5 lg:flex">
         <Logo className="px-2" />
         <SideNav />
-        <div className="mt-auto space-y-1">
+        <div className="mt-auto space-y-1 border-t pt-3">
           {user.role === "admin" && (
             <Link
               href="/admin"
-              className="flex h-12 items-center gap-3 rounded-xl px-4 font-bold text-muted-foreground hover:bg-surface-sunken hover:text-foreground"
+              className="flex h-10 items-center gap-3 rounded-lg px-3 text-muted-foreground hover:bg-surface-sunken hover:text-foreground"
             >
               <LayoutDashboard className="size-5" /> پنل مدیریت
             </Link>
@@ -42,29 +35,26 @@ export function AppShell({
           <ThemeToggle withLabel />
           <Link
             href="/profile"
-            className="flex items-center gap-3 rounded-xl p-2 hover:bg-surface-sunken"
+            className="flex items-center gap-3 rounded-lg p-2 hover:bg-surface-sunken"
           >
-            <Avatar name={user.name} />
-            <span className="truncate font-bold">{user.name}</span>
+            <Avatar name={user.name} className="size-8 text-sm" />
+            <span className="truncate text-sm font-bold">{user.name}</span>
           </Link>
         </div>
       </aside>
 
       {/* mobile top bar */}
-      <header className="sticky top-0 z-30 border-b-2 bg-background/90 backdrop-blur lg:hidden">
-        <div className="mx-auto flex h-14 max-w-md items-center justify-between px-3">
-          <Link href="/" aria-label="خانه">
-            <LogoMark className="size-9" />
+      <header className="sticky top-0 z-30 border-b bg-surface/90 backdrop-blur lg:hidden">
+        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
+          <Logo />
+          <Link href="/profile" aria-label="پروفایل">
+            <Avatar name={user.name} className="size-8 text-sm" />
           </Link>
-          <div className="flex items-center">
-            <StreakPill days={stats.streakDays} activeToday={stats.activeToday} />
-            <XpPill xp={stats.xp} />
-          </div>
         </div>
       </header>
 
-      <div className="lg:ps-64">
-        <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 lg:px-10 lg:pt-10 lg:pb-12">
+      <div className="lg:ps-60">
+        <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-14">
           {children}
         </div>
       </div>

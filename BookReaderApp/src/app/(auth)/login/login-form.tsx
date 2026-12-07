@@ -25,11 +25,11 @@ type Mode = "signin" | "signup";
 export function LoginForm({ next }: { next: string }) {
   const [mode, setMode] = useState<Mode>("signin");
   return (
-    <Card className="space-y-6 p-6 shadow-float sm:p-7">
+    <Card className="space-y-6 p-6 sm:p-7">
       <div
         role="tablist"
         aria-label="نوع ورود"
-        className="grid grid-cols-2 gap-1 rounded-2xl bg-surface-sunken p-1.5"
+        className="grid grid-cols-2 gap-1 rounded-lg bg-surface-sunken p-1"
       >
         <Tab active={mode === "signin"} onClick={() => setMode("signin")}>
           ورود
@@ -63,7 +63,7 @@ function Tab({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        "h-10 rounded-xl text-sm font-black transition-all",
+        "h-9 rounded-md text-sm font-bold transition-all",
         active
           ? "bg-surface text-foreground shadow-card"
           : "text-muted-foreground hover:text-foreground",
@@ -302,11 +302,7 @@ function SignInPanel({ next, onSignUp }: { next: string; onSignUp: () => void })
       )}
       <p className="text-center text-sm text-muted-foreground">
         پیامک در دسترس نیست؟{" "}
-        <button
-          type="button"
-          className="font-bold text-accent hover:underline dark:text-insight-300"
-          onClick={onSignUp}
-        >
+        <button type="button" className="font-bold text-primary hover:underline" onClick={onSignUp}>
           ثبت‌نام ساده با رمز عبور
         </button>
       </p>
@@ -337,7 +333,7 @@ function PhoneField({ value, onChange }: { value: string; onChange: (v: string) 
 
 function ErrorText({ children }: { children: string }) {
   return (
-    <p role="alert" className="text-sm font-bold text-danger-600 dark:text-danger-400">
+    <p role="alert" className="text-sm font-bold text-danger">
       {children}
     </p>
   );
@@ -402,11 +398,7 @@ function SignUpPanel({ next, onSignIn }: { next: string; onSignIn: () => void })
 
       <p className="text-center text-sm text-muted-foreground">
         حساب دارید یا با پیامک راحت‌ترید؟{" "}
-        <button
-          type="button"
-          className="font-bold text-accent hover:underline dark:text-insight-300"
-          onClick={onSignIn}
-        >
+        <button type="button" className="font-bold text-primary hover:underline" onClick={onSignIn}>
           ورود
         </button>
       </p>

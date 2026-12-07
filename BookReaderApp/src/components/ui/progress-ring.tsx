@@ -1,14 +1,13 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Circular progress, e.g. the daily goal. `value` 0..100. */
+/** Circular progress. `value` 0..100. */
 export function ProgressRing({
   value,
   size = 44,
-  stroke = 5,
+  stroke = 4,
   className,
-  trackClassName = "stroke-surface-sunken",
-  barClassName = "stroke-growth-500",
+  barClassName = "stroke-primary",
   children,
   label,
 }: {
@@ -16,7 +15,6 @@ export function ProgressRing({
   size?: number;
   stroke?: number;
   className?: string;
-  trackClassName?: string;
   barClassName?: string;
   children?: ReactNode;
   label?: string;
@@ -26,7 +24,7 @@ export function ProgressRing({
   const v = Math.max(0, Math.min(100, value));
   return (
     <div
-      className={cn("relative inline-grid place-items-center", className)}
+      className={cn("relative inline-grid shrink-0 place-items-center", className)}
       style={{ width: size, height: size }}
       role="progressbar"
       aria-valuemin={0}
@@ -41,7 +39,7 @@ export function ProgressRing({
           r={r}
           fill="none"
           strokeWidth={stroke}
-          className={trackClassName}
+          className="stroke-surface-sunken"
         />
         <circle
           cx={size / 2}

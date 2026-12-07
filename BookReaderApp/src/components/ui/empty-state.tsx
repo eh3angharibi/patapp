@@ -14,11 +14,11 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center gap-4 px-6 py-16 text-center">
-      <span className="grid size-20 animate-float place-items-center rounded-3xl bg-accent-soft text-accent-soft-foreground">
-        <Icon className="size-9" />
+      <span className="grid size-14 place-items-center rounded-xl bg-primary-soft text-primary-soft-foreground">
+        <Icon className="size-7" />
       </span>
       <div className="space-y-1.5">
-        <h2 className="text-xl font-black">{title}</h2>
+        <h2 className="text-lg font-black">{title}</h2>
         <p className="max-w-xs text-muted-foreground">{description}</p>
       </div>
       {action}

@@ -22,6 +22,20 @@
       "when": 1796618787047,
       "tag": "0002_simple_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796621002130,
+      "tag": "0003_drop_legacy_books",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796621025999,
+      "tag": "0004_learning_paths",
+      "breakpoints": true
     }
   ]
 }

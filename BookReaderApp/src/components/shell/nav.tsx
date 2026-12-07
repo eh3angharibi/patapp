@@ -7,30 +7,33 @@ import { NAV_ITEMS } from "./nav-items";
 
 function useIsActive() {
   const pathname = usePathname();
-  return (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  return (item: (typeof NAV_ITEMS)[number]) =>
+    (item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)) ||
+    (item.match ?? []).some((p) => pathname.startsWith(p));
 }
 
 /** Desktop: vertical nav in the side rail. */
 export function SideNav() {
   const isActive = useIsActive();
   return (
-    <nav aria-label="ناوبری اصلی" className="flex flex-col gap-1.5">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-        const active = isActive(href);
+    <nav aria-label="ناوبری اصلی" className="flex flex-col gap-1">
+      {NAV_ITEMS.map((item) => {
+        const active = isActive(item);
+        const Icon = item.icon;
         return (
           <Link
-            key={href}
-            href={href}
+            key={item.href}
+            href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex h-12 items-center gap-3 rounded-xl border-2 px-4 font-bold transition-colors [&_svg]:size-6",
+              "relative flex h-10 items-center gap-3 rounded-lg px-3 text-[0.95rem] transition-colors [&_svg]:size-5",
               active
-                ? "border-insight-300 bg-accent-soft text-accent-soft-foreground dark:border-insight-700"
-                : "border-transparent text-muted-foreground hover:bg-surface-sunken hover:text-foreground",
+                ? "bg-surface-sunken font-bold text-foreground before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-highlight"
+                : "text-muted-foreground hover:bg-surface-sunken hover:text-foreground",
             )}
           >
-            <Icon strokeWidth={active ? 2.5 : 2} />
-            {label}
+            <Icon strokeWidth={active ? 2.2 : 1.8} />
+            {item.label}
           </Link>
         );
       })}
@@ -44,30 +47,24 @@ export function BottomNav() {
   return (
     <nav
       aria-label="ناوبری اصلی"
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-          const active = isActive(href);
+        {NAV_ITEMS.map((item) => {
+          const active = isActive(item);
+          const Icon = item.icon;
           return (
-            <li key={href}>
+            <li key={item.href}>
               <Link
-                href={href}
+                href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-16 flex-col items-center justify-center gap-1 text-[0.7rem] font-bold transition-colors [&_svg]:size-6",
-                  active ? "text-accent dark:text-insight-300" : "text-muted-foreground",
+                  "flex h-15 flex-col items-center justify-center gap-1 text-[0.7rem] transition-colors [&_svg]:size-5",
+                  active ? "font-bold text-primary" : "text-muted-foreground",
                 )}
               >
-                <span
-                  className={cn(
-                    "grid h-8 w-14 place-items-center rounded-full transition-colors",
-                    active && "bg-accent-soft",
-                  )}
-                >
-                  <Icon strokeWidth={active ? 2.5 : 2} />
-                </span>
-                {label}
+                <Icon strokeWidth={active ? 2.2 : 1.8} />
+                {item.label}
               </Link>
             </li>
           );

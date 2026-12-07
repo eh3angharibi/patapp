@@ -15,7 +15,7 @@ export function WelcomeForm() {
   );
 
   return (
-    <Card className="space-y-6 p-6 shadow-float sm:p-7">
+    <Card className="space-y-6 p-6 sm:p-7">
       <div className="space-y-1.5 text-center">
         <h1 className="text-xl font-bold">خوش آمدید 🌱</h1>
         <p className="text-sm text-muted-foreground">برای شروع، نام خود را وارد کنید.</p>
@@ -71,7 +71,7 @@ export function WelcomeForm() {
 
 function FieldError({ id, children }: { id: string; children: string }) {
   return (
-    <p id={id} role="alert" className="text-sm font-bold text-danger-600 dark:text-danger-400">
+    <p id={id} role="alert" className="text-sm font-bold text-danger">
       {children}
     </p>
   );

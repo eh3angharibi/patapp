@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/site-header";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { requireAdmin } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: "پنل مدیریت" };
@@ -11,13 +11,11 @@ export default async function AdminPage() {
     <>
       <SiteHeader user={user} />
       <main className="mx-auto max-w-5xl px-4 py-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>پنل مدیریت</CardTitle>
-            <CardDescription>
-              مدیریت کتاب‌ها، بخش‌ها و کاربران در فاز ۳ ساخته می‌شود.
-            </CardDescription>
-          </CardHeader>
+        <Card className="space-y-1 p-5">
+          <h1 className="text-lg font-black">پنل مدیریت</h1>
+          <p className="text-sm text-muted-foreground">
+            مدیریت محتوا (مقاله‌ها، خلاصه کتاب‌ها)، مسیرها و کاربران در فاز ۳ ساخته می‌شود.
+          </p>
         </Card>
       </main>
     </>

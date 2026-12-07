@@ -1,58 +1,42 @@
 /**
- * Unit (book) tones. Each book on the path gets one, so learners can tell units apart
- * at a glance. Class names are literal so Tailwind can see them.
+ * Track tones: quiet tints that tell categories and styles apart without
+ * shouting. Only the icon tile and the cover use them; text stays neutral.
+ * Class names are literal so Tailwind can see them.
  */
 export const TONES = {
-  growth: {
-    solid: "bg-growth-600 text-white [--edge:var(--color-growth-700)]",
-    soft: "bg-growth-100 text-growth-800 dark:bg-growth-900/50 dark:text-growth-200",
-    text: "text-growth-700 dark:text-growth-300",
-    ring: "[--ring-color:var(--color-growth-400)]",
-    gradient: "from-growth-500 to-growth-800",
-    bar: "bg-growth-500",
+  navy: {
+    tile: "bg-navy-50 text-navy-700 dark:bg-navy-900/60 dark:text-navy-200",
+    cover: "bg-navy-800 text-navy-50",
+    bar: "bg-navy-600 dark:bg-navy-300",
   },
-  insight: {
-    solid: "bg-insight-600 text-white [--edge:var(--color-insight-700)]",
-    soft: "bg-insight-100 text-insight-800 dark:bg-insight-900/50 dark:text-insight-200",
-    text: "text-insight-700 dark:text-insight-300",
-    ring: "[--ring-color:var(--color-insight-400)]",
-    gradient: "from-insight-500 to-insight-800",
-    bar: "bg-insight-500",
+  teal: {
+    tile: "bg-teal-50 text-teal-700 dark:bg-teal-900/60 dark:text-teal-200",
+    cover: "bg-teal-800 text-teal-50",
+    bar: "bg-teal-600 dark:bg-teal-300",
   },
-  streak: {
-    solid: "bg-streak-600 text-white [--edge:var(--color-streak-700)]",
-    soft: "bg-streak-100 text-streak-800 dark:bg-streak-900/50 dark:text-streak-200",
-    text: "text-streak-700 dark:text-streak-300",
-    ring: "[--ring-color:var(--color-streak-400)]",
-    gradient: "from-streak-500 to-streak-800",
-    bar: "bg-streak-500",
+  wine: {
+    tile: "bg-wine-50 text-wine-700 dark:bg-wine-900/60 dark:text-wine-200",
+    cover: "bg-wine-800 text-wine-50",
+    bar: "bg-wine-600 dark:bg-wine-300",
   },
-  audio: {
-    solid: "bg-audio-600 text-white [--edge:var(--color-audio-700)]",
-    soft: "bg-audio-100 text-audio-800 dark:bg-audio-900/50 dark:text-audio-200",
-    text: "text-audio-700 dark:text-audio-300",
-    ring: "[--ring-color:var(--color-audio-400)]",
-    gradient: "from-audio-500 to-audio-800",
-    bar: "bg-audio-500",
+  olive: {
+    tile: "bg-olive-50 text-olive-700 dark:bg-olive-900/60 dark:text-olive-200",
+    cover: "bg-olive-800 text-olive-50",
+    bar: "bg-olive-600 dark:bg-olive-300",
   },
-  plum: {
-    solid: "bg-plum-600 text-white [--edge:var(--color-plum-700)]",
-    soft: "bg-plum-100 text-plum-800 dark:bg-plum-900/50 dark:text-plum-200",
-    text: "text-plum-700 dark:text-plum-300",
-    ring: "[--ring-color:var(--color-plum-400)]",
-    gradient: "from-plum-500 to-plum-800",
-    bar: "bg-plum-500",
+  brass: {
+    tile: "bg-brass-50 text-brass-800 dark:bg-brass-900/60 dark:text-brass-200",
+    cover: "bg-brass-700 text-brass-50",
+    bar: "bg-brass-500 dark:bg-brass-300",
   },
-  xp: {
-    solid: "bg-xp-500 text-xp-950 [--edge:var(--color-xp-700)]",
-    soft: "bg-xp-100 text-xp-800 dark:bg-xp-900/50 dark:text-xp-200",
-    text: "text-xp-700 dark:text-xp-300",
-    ring: "[--ring-color:var(--color-xp-400)]",
-    gradient: "from-xp-400 to-xp-700",
-    bar: "bg-xp-400",
+  slate: {
+    tile: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
+    cover: "bg-slate-800 text-slate-50",
+    bar: "bg-slate-600 dark:bg-slate-300",
   },
 } as const;
 
 export type Tone = keyof typeof TONES;
-export const TONE_ORDER: Tone[] = ["growth", "insight", "streak", "audio", "plum", "xp"];
-export const toneAt = (index: number): Tone => TONE_ORDER[index % TONE_ORDER.length]!;
+export const TONE_NAMES = Object.keys(TONES) as Tone[];
+export const isTone = (v: string): v is Tone => v in TONES;
+export const toneOf = (v: string): Tone => (isTone(v) ? v : "slate");
