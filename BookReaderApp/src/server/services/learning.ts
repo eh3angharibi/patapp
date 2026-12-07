@@ -23,9 +23,9 @@ const MAX_PING_CREDIT_SECONDS = 60;
 const published = eq(contents.status, "published");
 
 /** Correlated counts, so lists need one query, not one per row. */
-const sectionsTotal = sql<number>`(select count(*) from ${contentSections} where ${contentSections.contentId} = ${contents.id})::int`;
+const sectionsTotal = sql<number>`(select count(*) from ${contentSections} where ${contentSections.contentId} = "contents"."id")::int`;
 const sectionsDoneFor = (userId: string) =>
-  sql<number>`(select count(*) from ${sectionProgress} where ${sectionProgress.contentId} = ${contents.id} and ${sectionProgress.userId} = ${userId})::int`;
+  sql<number>`(select count(*) from ${sectionProgress} where ${sectionProgress.contentId} = "contents"."id" and ${sectionProgress.userId} = ${userId})::int`;
 
 const contentCardColumns = {
   id: contents.id,

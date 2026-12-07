@@ -28,3 +28,66 @@ describe("rich text", () => {
     expect(richTextToPlain(null)).toBe("");
   });
 });
+
+describe("sanitizeRichDoc", () => {
+  it("keeps supported nodes and drops everything else", async () => {
+    const { sanitizeRichDoc } = await import("./rich-text");
+    const doc = sanitizeRichDoc({
+      type: "doc",
+      content: [
+        { type: "heading", attrs: { level: 1 }, content: [{ type: "text", text: "T" }] },
+        {
+          type: "paragraph",
+          content: [
+            {
+              type: "text",
+              text: "a",
+              marks: [{ type: "bold" }, { type: "link", attrs: { href: "javascript:x" } }],
+            },
+            { type: "hardBreak" },
+            { type: "image", attrs: { src: "x" } },
+            { type: "text", text: "" },
+          ],
+        },
+        { type: "codeBlock", content: [{ type: "text", text: "x" }] },
+        {
+          type: "orderedList",
+          content: [
+            {
+              type: "listItem",
+              content: [{ type: "paragraph", content: [{ type: "text", text: "1" }] }],
+            },
+            { type: "bogus" },
+          ],
+        },
+        { type: "bulletList", content: [] },
+        "junk",
+      ],
+    });
+    expect(doc).toEqual({
+      type: "doc",
+      content: [
+        { type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "T" }] },
+        {
+          type: "paragraph",
+          content: [{ type: "text", text: "a", marks: [{ type: "bold" }] }, { type: "hardBreak" }],
+        },
+        {
+          type: "orderedList",
+          content: [
+            {
+              type: "listItem",
+              content: [{ type: "paragraph", content: [{ type: "text", text: "1" }] }],
+            },
+          ],
+        },
+      ],
+    });
+  });
+
+  it("returns an empty doc for garbage", async () => {
+    const { sanitizeRichDoc } = await import("./rich-text");
+    expect(sanitizeRichDoc("x")).toEqual({ type: "doc", content: [] });
+    expect(sanitizeRichDoc({ type: "paragraph" })).toEqual({ type: "doc", content: [] });
+  });
+});

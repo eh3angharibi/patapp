@@ -1,16 +1,9 @@
 import { eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { contents, contentSections, trackSteps, tracks } from "@/server/db/schema";
+import { readMinutes } from "@/lib/reading";
 import { richTextFromMarkdown, richTextToPlain } from "@/lib/rich-text";
 import { SEED_CONTENTS, SEED_TRACKS, type SeedContent, type SeedTrack } from "./catalog";
-
-/** Persian non-fiction reads at roughly this many words per minute. */
-const WORDS_PER_MINUTE = 180;
-
-export function readMinutes(text: string) {
-  const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
-}
 
 /**
  * Upserts the sample catalog by slug. Safe to run repeatedly: sections and

@@ -313,9 +313,18 @@
     line-height: 1.6;
     margin-top: 1.8em;
   }
+  & h3 {
+    font-size: 1.0625rem;
+    font-weight: var(--font-weight-black);
+    margin-top: 1.5em;
+  }
   & ul {
     list-style: disc;
     padding-inline-start: 1.4em;
+  }
+  & ol {
+    list-style: persian;
+    padding-inline-start: 1.6em;
   }
   & li + li {
     margin-top: 0.4em;

@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import type { RichDoc, RichInline, RichNode } from "@/lib/rich-text";
+import type { RichInline, RichListItem, RichNode } from "@/lib/rich-text";
+import { sanitizeRichDoc } from "@/lib/rich-text";
 
 function Inline({ nodes }: { nodes?: RichInline[] }) {
   return (
     <>
       {(nodes ?? []).map((n, i) => {
-        if (n.type !== "text") return null;
+        if (n.type === "hardBreak") return <br key={i} />;
         let el: ReactNode = n.text;
         for (const m of n.marks ?? []) {
           if (m.type === "bold") el = <strong className="font-black">{el}</strong>;
@@ -17,6 +18,20 @@ function Inline({ nodes }: { nodes?: RichInline[] }) {
   );
 }
 
+function Items({ items }: { items: RichListItem[] }) {
+  return items.map((li, i) => (
+    <li key={i}>
+      {li.content.map((child, j) =>
+        child.type === "paragraph" ? (
+          <Inline key={j} nodes={child.content} />
+        ) : (
+          <Block key={j} node={child} />
+        ),
+      )}
+    </li>
+  ));
+}
+
 function Block({ node }: { node: RichNode }) {
   switch (node.type) {
     case "paragraph":
@@ -26,7 +41,11 @@ function Block({ node }: { node: RichNode }) {
         </p>
       );
     case "heading":
-      return (
+      return node.attrs.level === 3 ? (
+        <h3>
+          <Inline nodes={node.content} />
+        </h3>
+      ) : (
         <h2>
           <Inline nodes={node.content} />
         </h2>
@@ -34,18 +53,14 @@ function Block({ node }: { node: RichNode }) {
     case "bulletList":
       return (
         <ul>
-          {node.content.map((li, i) => (
-            <li key={i}>
-              {li.content.map((child, j) =>
-                child.type === "paragraph" ? (
-                  <Inline key={j} nodes={child.content} />
-                ) : (
-                  <Block key={j} node={child} />
-                ),
-              )}
-            </li>
-          ))}
+          <Items items={node.content} />
         </ul>
+      );
+    case "orderedList":
+      return (
+        <ol>
+          <Items items={node.content} />
+        </ol>
       );
     case "blockquote":
       return (
@@ -55,15 +70,12 @@ function Block({ node }: { node: RichNode }) {
           ))}
         </blockquote>
       );
-    default:
-      return null;
   }
 }
 
-/** Renders stored editor JSON. Unknown nodes are skipped; text is never parsed as HTML. */
+/** Renders stored editor JSON. It is sanitized again here; text is never parsed as HTML. */
 export function RichText({ doc }: { doc: unknown }) {
-  const content = (doc as RichDoc | null)?.content;
-  if (!Array.isArray(content)) return null;
+  const { content } = sanitizeRichDoc(doc);
   return (
     <div className="prose-reader">
       {content.map((node, i) => (
