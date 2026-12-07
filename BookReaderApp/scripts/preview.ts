@@ -10,9 +10,30 @@
 import { spawnSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import path from "node:path";
 
 const PORT = process.env.PREVIEW_PORT ?? "3100";
+
+// A preview that is still running holds the port, the build folder and the database:
+// stop early with a clear message instead of a locked-file error halfway through.
+const portFree = await new Promise<boolean>((resolve) => {
+  const probe = createServer()
+    .once("error", () => resolve(false))
+    .once("listening", () => probe.close(() => resolve(true)))
+    .listen(Number(PORT), "localhost");
+});
+if (!portFree) {
+  console.error(
+    [
+      "",
+      `پورت ${PORT} در حال استفاده است؛ احتمالاً نسخه قبلی preview هنوز اجراست.`,
+      "آن را در ترمینال خودش با Ctrl+C ببندید و دوباره اجرا کنید.",
+      "",
+    ].join("\n"),
+  );
+  process.exit(1);
+}
 // Absolute: the standalone server.js changes its working directory to .next/standalone.
 const DATA = path.resolve(".data");
 const DB_DIR = path.join(DATA, "preview-db");
