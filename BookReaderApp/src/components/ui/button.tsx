@@ -28,7 +28,7 @@ export const buttonVariants = cva(
         sm: "h-9 rounded-md px-3 text-sm [&_svg]:size-4",
         md: "h-11 rounded-lg px-5 text-[0.95rem]",
         lg: "h-12 rounded-lg px-6 text-base",
-        icon: "size-10 rounded-lg",
+        icon: "size-11 rounded-lg",
       },
     },
     compoundVariants: [{ variant: "link", class: "h-auto px-0" }],

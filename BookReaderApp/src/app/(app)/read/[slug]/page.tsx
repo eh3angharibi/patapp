@@ -1,17 +1,10 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bookmark,
-  BookmarkCheck,
-  ChevronRight,
-  CircleCheck,
-  Clock3,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CircleCheck, Clock3 } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContentThumb } from "@/components/learn/content-row";
 import { RichText } from "@/components/learn/rich-text";
+import { BackLink } from "@/components/ui/back-link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -68,7 +61,8 @@ export default async function ReaderPage({ params, searchParams }: Props) {
     <form action={toggleBookmarkAction.bind(null, content.id, content.slug)}>
       <SubmitButton
         variant={bookmarked ? "soft" : "secondary"}
-        size="sm"
+        size="icon"
+        className="sm:w-auto sm:px-4"
         aria-pressed={bookmarked}
         aria-label={bookmarked ? "حذف از نشان‌شده‌ها" : "نشان کردن"}
       >
@@ -165,19 +159,13 @@ export default async function ReaderPage({ params, searchParams }: Props) {
   const isLast = index === sections.length - 1;
 
   return (
-    <article className="mx-auto max-w-2xl space-y-8">
+    <article data-focus className="mx-auto max-w-2xl space-y-6 sm:space-y-8">
       <div className="flex items-center justify-between gap-3">
-        <Link
-          href={back.href}
-          className="inline-flex min-w-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronRight className="size-4 shrink-0" />
-          <span className="truncate">{back.label}</span>
-        </Link>
+        <BackLink href={back.href} label={back.label} />
         {bookmark}
       </div>
 
-      <header className="space-y-3 border-b pb-6">
+      <header className="space-y-3 border-b pb-5 sm:pb-6">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant={content.kind === "book_summary" ? "primary" : "neutral"}>
             {KIND_LABEL[content.kind]}
@@ -190,7 +178,9 @@ export default async function ReaderPage({ params, searchParams }: Props) {
           )}
         </div>
         <h1 className="text-display">{content.title}</h1>
-        {content.subtitle && <p className="text-lg text-muted-foreground">{content.subtitle}</p>}
+        {content.subtitle && (
+          <p className="leading-7 text-muted-foreground sm:text-lg">{content.subtitle}</p>
+        )}
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           {content.author && <span>{content.author}</span>}
           <span className="flex items-center gap-1">
@@ -200,7 +190,7 @@ export default async function ReaderPage({ params, searchParams }: Props) {
       </header>
 
       {sections.length > 1 && (
-        <nav aria-label="بخش‌ها" className="space-y-2">
+        <nav aria-label="بخش‌ها" className="space-y-0.5">
           <p className="text-xs text-muted-foreground">
             بخش {toPersianDigits(index + 1)} از {toPersianDigits(sections.length)}
           </p>
@@ -211,11 +201,11 @@ export default async function ReaderPage({ params, searchParams }: Props) {
                   href={`/read/${content.slug}?s=${i + 1}${pathQuery}` as Route}
                   aria-label={`بخش ${toPersianDigits(i + 1)}: ${s.title}`}
                   aria-current={i === index ? "step" : undefined}
-                  className="block py-2"
+                  className="flex h-11 items-center"
                 >
                   <span
                     className={cn(
-                      "block h-1 rounded-full",
+                      "block h-1 w-full rounded-full",
                       i === index
                         ? "bg-primary"
                         : doneSectionIds.has(s.id)
@@ -231,22 +221,28 @@ export default async function ReaderPage({ params, searchParams }: Props) {
       )}
 
       <section className="space-y-5">
-        <h2 className="text-xl font-black">{section.title}</h2>
+        <h2 className="text-xl leading-9 font-black">{section.title}</h2>
         <RichText doc={section.body} />
       </section>
 
-      <footer className="flex items-center justify-between gap-3 border-t pt-6">
-        {index > 0 ? (
+      {/* Phones: a bar pinned to the bottom, in thumb reach (the tab bar is hidden here). */}
+      <footer className="sticky bottom-0 z-20 -mx-4 flex items-center gap-2 border-t bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:justify-between lg:bg-transparent lg:px-0 lg:pt-6 lg:pb-0 lg:backdrop-blur-none">
+        {index > 0 && (
           <Link
             href={`/read/${content.slug}?s=${index}${pathQuery}` as Route}
-            className={buttonVariants({ variant: "ghost" })}
+            aria-label="بخش قبل"
+            className={buttonVariants({
+              variant: "secondary",
+              size: "icon",
+              className: "size-12 lg:h-11 lg:w-auto lg:px-4",
+            })}
           >
-            <ArrowRight /> بخش قبل
+            <ArrowRight />
+            <span className="hidden lg:inline">بخش قبل</span>
           </Link>
-        ) : (
-          <span />
         )}
         <form
+          className="flex-1 lg:flex-none"
           action={readSectionAction.bind(null, {
             contentId: content.id,
             sectionId: section.id,
@@ -255,7 +251,7 @@ export default async function ReaderPage({ params, searchParams }: Props) {
             path: track?.slug,
           })}
         >
-          <SubmitButton size="lg">
+          <SubmitButton size="lg" className="w-full">
             {isLast ? (
               <>
                 پایان و ثبت مطالعه <CircleCheck />

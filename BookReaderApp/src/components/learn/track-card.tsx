@@ -30,40 +30,75 @@ export function TrackTile({
   );
 }
 
-/** A category or style on the dashboard; opens its path. */
-export function TrackCard({ track }: { track: TrackSummary }) {
-  const pct = track.steps ? (track.done / track.steps) * 100 : 0;
+function progressText(track: TrackSummary) {
+  if (track.steps > 0 && track.done === track.steps) return "تکمیل شد";
+  if (track.done > 0)
+    return `${toPersianDigits(track.done)} از ${toPersianDigits(track.steps)} گام`;
+  return `${toPersianDigits(track.steps)} گام`;
+}
+
+function TrackProgress({ track }: { track: TrackSummary }) {
+  const finished = track.steps > 0 && track.done === track.steps;
+  return (
+    <Progress
+      value={track.steps ? (track.done / track.steps) * 100 : 0}
+      label={`پیشرفت ${track.title}`}
+      barClassName={finished ? "bg-success" : TONES[toneOf(track.tone)].bar}
+    />
+  );
+}
+
+/** Card for a management style; sized for a horizontal carousel on phones. */
+export function TrackCard({ track, className }: { track: TrackSummary; className?: string }) {
   const finished = track.steps > 0 && track.done === track.steps;
   return (
     <Link
       href={`/paths/${track.slug}`}
-      className="group flex flex-col gap-4 rounded-xl border bg-surface p-4 shadow-card transition-colors hover:border-border-strong"
+      className={cn(
+        "flex flex-col gap-4 rounded-xl border bg-surface p-4 shadow-card transition-colors hover:border-border-strong active:bg-surface-sunken",
+        className,
+      )}
     >
-      <div className="flex items-start gap-3">
-        <TrackTile icon={track.icon} tone={track.tone} />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-black">{track.title}</h3>
-          <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{track.tagline}</p>
-        </div>
-        <ChevronLeft className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-x-0.5" />
+      <TrackTile icon={track.icon} tone={track.tone} />
+      <div className="min-w-0 flex-1 space-y-1">
+        <h3 className="font-black">{track.title}</h3>
+        <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">{track.tagline}</p>
       </div>
-      <div className="mt-auto space-y-1.5">
-        <div className="flex justify-between text-xs text-muted-foreground">
-          <span>{toPersianDigits(track.steps)} گام</span>
-          <span className={cn(finished && "font-bold text-success")}>
-            {finished
-              ? "تکمیل شد"
-              : track.done > 0
-                ? `${toPersianDigits(track.done)} از ${toPersianDigits(track.steps)}`
-                : "شروع نشده"}
+      <div className="space-y-2">
+        <p className={cn("text-xs text-muted-foreground", finished && "font-bold text-success")}>
+          {progressText(track)}
+        </p>
+        <TrackProgress track={track} />
+      </div>
+    </Link>
+  );
+}
+
+/** Compact row for a category; one thumb-sized tap target per row. */
+export function TrackRow({ track }: { track: TrackSummary }) {
+  const finished = track.steps > 0 && track.done === track.steps;
+  return (
+    <Link
+      href={`/paths/${track.slug}`}
+      className="flex min-h-18 items-center gap-3 rounded-xl border bg-surface px-3 py-3 shadow-card transition-colors hover:border-border-strong active:bg-surface-sunken"
+    >
+      <TrackTile icon={track.icon} tone={track.tone} />
+      <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="truncate font-black">{track.title}</h3>
+          <span
+            className={cn(
+              "shrink-0 text-xs text-muted-foreground",
+              finished && "font-bold text-success",
+            )}
+          >
+            {progressText(track)}
           </span>
         </div>
-        <Progress
-          value={pct}
-          label={`پیشرفت ${track.title}`}
-          barClassName={finished ? "bg-success" : TONES[toneOf(track.tone)].bar}
-        />
+        <p className="truncate text-sm text-muted-foreground">{track.tagline}</p>
+        <TrackProgress track={track} />
       </div>
+      <ChevronLeft className="size-5 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
   );
 }

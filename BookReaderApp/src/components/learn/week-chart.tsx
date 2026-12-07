@@ -7,13 +7,13 @@ export function WeekChart({ week }: { week: { day: string; seconds: number }[] }
   const max = Math.max(...week.map((d) => d.seconds), 15 * 60);
   return (
     <figure className="space-y-2">
-      <div className="flex h-28 items-end gap-2" aria-hidden>
+      <div className="flex h-24 items-end gap-1.5 sm:gap-2" aria-hidden>
         {week.map((d, i) => {
           const today = i === week.length - 1;
           const h = d.seconds > 0 ? Math.max(6, (d.seconds / max) * 100) : 0;
           return (
             <div key={d.day} className="flex h-full flex-1 flex-col justify-end gap-1.5">
-              <span className="text-center figures text-[0.65rem] text-muted-foreground">
+              <span className="text-center figures text-xs text-muted-foreground">
                 {d.seconds >= 60 ? toPersianDigits(Math.round(d.seconds / 60)) : ""}
               </span>
               <span
@@ -28,7 +28,7 @@ export function WeekChart({ week }: { week: { day: string; seconds: number }[] }
           );
         })}
       </div>
-      <div className="flex gap-2 text-center text-xs text-muted-foreground" aria-hidden>
+      <div className="flex gap-1.5 text-center text-xs text-muted-foreground sm:gap-2" aria-hidden>
         {week.map((d, i) => (
           <span
             key={d.day}

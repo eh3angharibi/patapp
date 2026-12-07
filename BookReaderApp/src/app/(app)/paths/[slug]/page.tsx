@@ -1,9 +1,10 @@
-import { ArrowLeft, Check, ChevronRight, Clock3 } from "lucide-react";
+import { ArrowLeft, Check, Clock3 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContentThumb } from "@/components/learn/content-row";
 import { TrackTile } from "@/components/learn/track-card";
+import { BackLink } from "@/components/ui/back-link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { ProgressRing } from "@/components/ui/progress-ring";
@@ -42,66 +43,70 @@ export default async function PathPage({ params }: Props) {
   const finished = steps.length > 0 && done === steps.length;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ChevronRight className="size-4" /> خانه
-      </Link>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <BackLink href="/" label="خانه" />
 
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-start">
-        <TrackTile icon={track.icon} tone={track.tone} className="size-14 [&_svg]:size-7" />
-        <div className="min-w-0 flex-1 space-y-2">
-          <p className="text-sm text-muted-foreground">{TRACK_KIND_LABEL[track.kind]}</p>
-          <h1 className="text-display">{track.title}</h1>
-          <p className="max-w-xl leading-7 text-muted-foreground">{track.description}</p>
+      <header className="space-y-4">
+        <div className="flex items-center gap-3">
+          <TrackTile
+            icon={track.icon}
+            tone={track.tone}
+            className="size-12 sm:size-14 [&_svg]:size-6"
+          />
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-sm text-muted-foreground">{TRACK_KIND_LABEL[track.kind]}</p>
+            <h1 className="text-display">{track.title}</h1>
+          </div>
         </div>
-        <div className="flex items-center gap-3 sm:flex-col sm:items-center">
+        <p className="max-w-xl leading-7 text-muted-foreground">{track.description}</p>
+
+        <div className="flex items-center gap-3 rounded-xl border bg-surface p-3 sm:p-4">
           <ProgressRing
             value={pct}
-            size={64}
-            stroke={5}
+            size={52}
+            stroke={4}
             label="پیشرفت مسیر"
             barClassName={finished ? "stroke-success" : "stroke-primary"}
           >
-            <span className="figures text-sm font-black">{toPersianDigits(Math.round(pct))}٪</span>
+            <span className="figures text-xs font-black">{toPersianDigits(Math.round(pct))}٪</span>
           </ProgressRing>
-          <span className="text-xs text-muted-foreground">
-            {toPersianDigits(done)} از {toPersianDigits(steps.length)} گام
-          </span>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <p className="font-bold">
+              {toPersianDigits(done)} از {toPersianDigits(steps.length)} گام
+            </p>
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Clock3 className="size-4 shrink-0" />
+              {finished
+                ? "این مسیر را کامل کرده‌اید."
+                : `حدود ${toPersianDigits(minutesLeft)} دقیقه تا پایان`}
+            </p>
+          </div>
+          {/* Wide screens: the action sits here. Phones: a bar above the tab bar. */}
+          <div className="hidden lg:block">
+            {focus && (
+              <Link
+                href={`/read/${focus.slug}?path=${track.slug}`}
+                className={buttonVariants({ size: "lg", className: "w-full lg:w-auto" })}
+              >
+                {done === 0 && focus.state === "next" ? "شروع مسیر" : "ادامه مسیر"} <ArrowLeft />
+              </Link>
+            )}
+          </div>
         </div>
       </header>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-surface p-4">
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Clock3 className="size-4" />
-          {finished
-            ? "این مسیر را کامل کرده‌اید."
-            : `حدود ${toPersianDigits(minutesLeft)} دقیقه مطالعه تا پایان مسیر`}
-        </p>
-        {focus && (
-          <Link
-            href={`/read/${focus.slug}?path=${track.slug}`}
-            className={buttonVariants({ size: "md" })}
-          >
-            {done === 0 && focus.state === "next" ? "شروع مسیر" : "ادامه مسیر"} <ArrowLeft />
-          </Link>
-        )}
-      </div>
 
       <ol aria-label="گام‌های مسیر" className="relative">
         {steps.map((step, i) => {
           const active = step.state === "next" || step.state === "in_progress";
           const last = i === steps.length - 1;
           return (
-            <li key={step.id} className="relative flex gap-4 pb-4">
+            <li key={step.id} className="relative flex gap-3 pb-3 sm:gap-4 sm:pb-4">
               {/* timeline rail */}
               {!last && (
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute start-[1.1875rem] top-11 bottom-0 w-px",
+                    "absolute start-[0.96875rem] top-11 bottom-0 w-px sm:start-[1.21875rem]",
                     step.state === "done" ? "bg-success/50" : "bg-border-strong",
                   )}
                 />
@@ -109,7 +114,7 @@ export default async function PathPage({ params }: Props) {
               <span
                 aria-hidden
                 className={cn(
-                  "relative z-10 grid size-10 shrink-0 place-items-center rounded-full border text-sm font-black",
+                  "relative z-10 mt-3 grid size-8 shrink-0 place-items-center rounded-full border text-sm font-black sm:mt-0 sm:size-10",
                   step.state === "done" &&
                     "border-success bg-success text-white dark:text-background",
                   active &&
@@ -119,7 +124,7 @@ export default async function PathPage({ params }: Props) {
                 )}
               >
                 {step.state === "done" ? (
-                  <Check className="size-5" />
+                  <Check className="size-4 sm:size-5" />
                 ) : (
                   toPersianDigits(step.position)
                 )}
@@ -128,7 +133,7 @@ export default async function PathPage({ params }: Props) {
               <Link
                 href={`/read/${step.slug}?path=${track.slug}`}
                 className={cn(
-                  "group flex min-w-0 flex-1 gap-4 rounded-xl border bg-surface p-4 transition-colors hover:border-border-strong",
+                  "group flex min-w-0 flex-1 gap-4 rounded-xl border bg-surface p-3.5 transition-colors hover:border-border-strong active:bg-surface-sunken sm:p-4",
                   active && "border-primary/40 shadow-card",
                 )}
               >
@@ -178,6 +183,19 @@ export default async function PathPage({ params }: Props) {
           );
         })}
       </ol>
+
+      {focus && (
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
+          {focus && (
+            <Link
+              href={`/read/${focus.slug}?path=${track.slug}`}
+              className={buttonVariants({ size: "lg", className: "w-full lg:w-auto" })}
+            >
+              {done === 0 && focus.state === "next" ? "شروع مسیر" : "ادامه مسیر"} <ArrowLeft />
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   );
 }

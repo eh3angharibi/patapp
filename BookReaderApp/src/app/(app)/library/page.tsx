@@ -34,7 +34,10 @@ export default async function LibraryPage({
         <p className="text-muted-foreground">همه مقاله‌ها و خلاصه کتاب‌ها، تازه‌ترین در ابتدا.</p>
       </header>
 
-      <nav aria-label="فیلتر نوع" className="flex gap-1 rounded-lg bg-surface-sunken p-1 sm:w-fit">
+      <nav
+        aria-label="فیلتر نوع"
+        className="flex gap-1 rounded-lg bg-surface-sunken p-0.5 sm:w-fit"
+      >
         {FILTERS.map((f) => {
           const active = f.key === kind;
           return (
@@ -43,7 +46,7 @@ export default async function LibraryPage({
               href={(f.key ? `/library?kind=${f.key}` : "/library") as Route}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex-1 rounded-md px-4 py-1.5 text-center text-sm transition-colors",
+                "flex h-11 flex-1 items-center justify-center rounded-md px-4 text-sm transition-colors",
                 active
                   ? "bg-surface font-bold text-foreground shadow-card"
                   : "text-muted-foreground hover:text-foreground",

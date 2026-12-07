@@ -44,17 +44,22 @@ export function AppShell({ user, children }: { user: ShellUser; children: ReactN
       </aside>
 
       {/* mobile top bar */}
-      <header className="sticky top-0 z-30 border-b bg-surface/90 backdrop-blur lg:hidden">
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
-          <Logo />
-          <Link href="/profile" aria-label="پروفایل">
+      <header className="sticky top-0 z-30 border-b bg-surface/90 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">
+        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between ps-4 pe-2">
+          <Logo className="h-11" />
+          <Link
+            href="/profile"
+            aria-label="پروفایل"
+            className="grid size-11 place-items-center rounded-full active:bg-surface-sunken"
+          >
             <Avatar name={user.name} className="size-8 text-sm" />
           </Link>
         </div>
       </header>
 
       <div className="lg:ps-60">
-        <div className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-14">
+        {/* Room for the tab bar; focused screens (data-focus) have their own bottom bar. */}
+        <div className="mx-auto max-w-5xl px-4 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] has-[[data-focus]]:pb-0 sm:px-6 lg:px-10 lg:pt-10 lg:pb-14 lg:has-[[data-focus]]:pb-14">
           {children}
         </div>
       </div>

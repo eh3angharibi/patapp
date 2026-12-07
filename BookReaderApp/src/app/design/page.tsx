@@ -1,11 +1,10 @@
-import { ArrowLeft, Bookmark, BookOpenText, Clock3, Library, Newspaper } from "lucide-react";
+import { ArrowLeft, Bookmark, Library } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { BookCover } from "@/components/learn/book-cover";
-import { StatTile } from "@/components/learn/stat-tile";
+import { ReportCard } from "@/components/learn/report-card";
 import { TrackCard } from "@/components/learn/track-card";
-import { WeekChart } from "@/components/learn/week-chart";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -177,23 +176,23 @@ export default function DesignSystemPage() {
         <Section
           id="report"
           title="گزارش"
-          intro="اعداد کلیدی در کاشی‌های آرام؛ نمودار هفتگی با یک رنگ و تأکید بر امروز."
+          intro="همه اعداد در یک کارت؛ روی گوشی زیر هم، روی صفحه پهن کنار هم. نمودار هفتگی با یک رنگ و تأکید بر امروز."
         >
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatTile
-              icon={Clock3}
-              label="زمان مطالعه"
-              value="۳:۲۰"
-              unit="ساعت"
-              hint="این هفته: ۴۵ دقیقه"
+          <div className="max-w-3xl">
+            <ReportCard
+              report={{
+                totalSeconds: 200 * 60,
+                weekSeconds: 103 * 60,
+                activeDays: 18,
+                streak: 5,
+                booksDone: 4,
+                articlesDone: 11,
+                inProgress: 2,
+                bookmarks: 6,
+                week,
+              }}
             />
-            <StatTile icon={BookOpenText} label="کتاب‌های خوانده‌شده" value="۴" unit="کتاب" />
-            <StatTile icon={Newspaper} label="مقاله‌های خوانده‌شده" value="۱۱" unit="مقاله" />
-            <StatTile icon={Bookmark} label="نشان‌شده‌ها" value="۶" unit="مورد" />
           </div>
-          <Card className="max-w-md p-5">
-            <WeekChart week={week} />
-          </Card>
         </Section>
 
         <Section
