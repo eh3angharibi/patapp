@@ -25,11 +25,11 @@ type Mode = "signin" | "signup";
 export function LoginForm({ next }: { next: string }) {
   const [mode, setMode] = useState<Mode>("signin");
   return (
-    <Card className="space-y-6 p-6 shadow-lg">
+    <Card className="space-y-6 p-6 shadow-float sm:p-7">
       <div
         role="tablist"
         aria-label="نوع ورود"
-        className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1"
+        className="grid grid-cols-2 gap-1 rounded-2xl bg-surface-sunken p-1.5"
       >
         <Tab active={mode === "signin"} onClick={() => setMode("signin")}>
           ورود
@@ -63,9 +63,9 @@ function Tab({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        "h-9 rounded-sm text-sm font-medium transition-colors",
+        "h-10 rounded-xl text-sm font-black transition-all",
         active
-          ? "bg-card text-foreground shadow-xs"
+          ? "bg-surface text-foreground shadow-card"
           : "text-muted-foreground hover:text-foreground",
       )}
     >
@@ -304,7 +304,7 @@ function SignInPanel({ next, onSignUp }: { next: string; onSignUp: () => void })
         پیامک در دسترس نیست؟{" "}
         <button
           type="button"
-          className="font-medium text-primary hover:underline"
+          className="font-bold text-accent hover:underline dark:text-insight-300"
           onClick={onSignUp}
         >
           ثبت‌نام ساده با رمز عبور
@@ -337,7 +337,7 @@ function PhoneField({ value, onChange }: { value: string; onChange: (v: string) 
 
 function ErrorText({ children }: { children: string }) {
   return (
-    <p role="alert" className="text-sm font-medium text-destructive">
+    <p role="alert" className="text-sm font-bold text-danger-600 dark:text-danger-400">
       {children}
     </p>
   );
@@ -404,7 +404,7 @@ function SignUpPanel({ next, onSignIn }: { next: string; onSignIn: () => void })
         حساب دارید یا با پیامک راحت‌ترید؟{" "}
         <button
           type="button"
-          className="font-medium text-primary hover:underline"
+          className="font-bold text-accent hover:underline dark:text-insight-300"
           onClick={onSignIn}
         >
           ورود

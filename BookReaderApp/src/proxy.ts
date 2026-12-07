@@ -4,6 +4,9 @@ import { NextResponse, type NextRequest } from "next/server";
 /** Paths reachable without signing in. */
 const PUBLIC_PATHS = ["/login", "/api/auth", "/api/health"];
 
+/** The design-system reference page; it is not served in production. */
+if (process.env.NODE_ENV !== "production") PUBLIC_PATHS.push("/design");
+
 /**
  * Optimistic check only: it sees whether a session cookie exists, not whether it is valid.
  * Real authorization happens in pages and actions via requireUser / requireAdmin.

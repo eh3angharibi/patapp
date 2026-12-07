@@ -3,75 +3,257 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens. Light = warm paper, dark = night ink.
- * Components use the semantic names (bg-background, text-muted-foreground, ...).
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  «راه» design system — tokens
+ *
+ *  Every hue has one meaning. Use the meaning, not the hue:
+ *    growth   سبز رشد      progress, primary action, correct answer, "go"
+ *    insight  نیلی بینش    knowledge, reading, brand, links
+ *    streak   نارنجی       daily streak, energy
+ *    xp       طلایی        points, rewards, achievements
+ *    danger   سرخ          wrong answer, destructive, errors
+ *    audio    آبی آسمانی   listening, podcasts
+ *    plum     آلویی        only as a unit (book) color
+ *    sand/ink              warm neutrals (light) / night neutrals (dark)
+ *
+ *  Tailwind's default palette is switched off so only these exist.
+ * ─────────────────────────────────────────────────────────────────────────────
  */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-black: #000;
+
+  --color-growth-50: oklch(0.975 0.019 160);
+  --color-growth-100: oklch(0.945 0.034 160);
+  --color-growth-200: oklch(0.89 0.065 160);
+  --color-growth-300: oklch(0.815 0.102 160);
+  --color-growth-400: oklch(0.72 0.136 160);
+  --color-growth-500: oklch(0.635 0.155 160);
+  --color-growth-600: oklch(0.545 0.149 160);
+  --color-growth-700: oklch(0.465 0.13 160);
+  --color-growth-800: oklch(0.385 0.105 160);
+  --color-growth-900: oklch(0.3 0.077 160);
+  --color-growth-950: oklch(0.22 0.062 160);
+
+  --color-insight-50: oklch(0.975 0.02 278);
+  --color-insight-100: oklch(0.945 0.037 278);
+  --color-insight-200: oklch(0.89 0.071 278);
+  --color-insight-300: oklch(0.815 0.112 278);
+  --color-insight-400: oklch(0.72 0.15 278);
+  --color-insight-500: oklch(0.635 0.17 278);
+  --color-insight-600: oklch(0.545 0.163 278);
+  --color-insight-700: oklch(0.465 0.143 278);
+  --color-insight-800: oklch(0.385 0.116 278);
+  --color-insight-900: oklch(0.3 0.085 278);
+  --color-insight-950: oklch(0.22 0.068 278);
+
+  --color-streak-50: oklch(0.975 0.023 48);
+  --color-streak-100: oklch(0.945 0.042 48);
+  --color-streak-200: oklch(0.89 0.08 48);
+  --color-streak-300: oklch(0.815 0.125 48);
+  --color-streak-400: oklch(0.72 0.167 48);
+  --color-streak-500: oklch(0.635 0.19 48);
+  --color-streak-600: oklch(0.545 0.182 48);
+  --color-streak-700: oklch(0.465 0.16 48);
+  --color-streak-800: oklch(0.385 0.129 48);
+  --color-streak-900: oklch(0.3 0.095 48);
+  --color-streak-950: oklch(0.22 0.076 48);
+
+  --color-xp-50: oklch(0.975 0.02 82);
+  --color-xp-100: oklch(0.945 0.037 82);
+  --color-xp-200: oklch(0.89 0.071 82);
+  --color-xp-300: oklch(0.815 0.112 82);
+  --color-xp-400: oklch(0.72 0.15 82);
+  --color-xp-500: oklch(0.635 0.17 82);
+  --color-xp-600: oklch(0.545 0.163 82);
+  --color-xp-700: oklch(0.465 0.143 82);
+  --color-xp-800: oklch(0.385 0.116 82);
+  --color-xp-900: oklch(0.3 0.085 82);
+  --color-xp-950: oklch(0.22 0.068 82);
+
+  --color-danger-50: oklch(0.975 0.024 18);
+  --color-danger-100: oklch(0.945 0.044 18);
+  --color-danger-200: oklch(0.89 0.084 18);
+  --color-danger-300: oklch(0.815 0.132 18);
+  --color-danger-400: oklch(0.72 0.176 18);
+  --color-danger-500: oklch(0.635 0.2 18);
+  --color-danger-600: oklch(0.545 0.192 18);
+  --color-danger-700: oklch(0.465 0.168 18);
+  --color-danger-800: oklch(0.385 0.136 18);
+  --color-danger-900: oklch(0.3 0.1 18);
+  --color-danger-950: oklch(0.22 0.08 18);
+
+  --color-audio-50: oklch(0.975 0.017 235);
+  --color-audio-100: oklch(0.945 0.031 235);
+  --color-audio-200: oklch(0.89 0.059 235);
+  --color-audio-300: oklch(0.815 0.092 235);
+  --color-audio-400: oklch(0.72 0.123 235);
+  --color-audio-500: oklch(0.635 0.14 235);
+  --color-audio-600: oklch(0.545 0.134 235);
+  --color-audio-700: oklch(0.465 0.118 235);
+  --color-audio-800: oklch(0.385 0.095 235);
+  --color-audio-900: oklch(0.3 0.07 235);
+  --color-audio-950: oklch(0.22 0.056 235);
+
+  --color-plum-50: oklch(0.975 0.018 330);
+  --color-plum-100: oklch(0.945 0.033 330);
+  --color-plum-200: oklch(0.89 0.063 330);
+  --color-plum-300: oklch(0.815 0.099 330);
+  --color-plum-400: oklch(0.72 0.132 330);
+  --color-plum-500: oklch(0.635 0.15 330);
+  --color-plum-600: oklch(0.545 0.144 330);
+  --color-plum-700: oklch(0.465 0.126 330);
+  --color-plum-800: oklch(0.385 0.102 330);
+  --color-plum-900: oklch(0.3 0.075 330);
+  --color-plum-950: oklch(0.22 0.06 330);
+
+  --color-sand-50: oklch(0.975 0.014 80);
+  --color-sand-100: oklch(0.945 0.014 80);
+  --color-sand-200: oklch(0.89 0.02 80);
+  --color-sand-300: oklch(0.815 0.02 80);
+  --color-sand-400: oklch(0.72 0.02 80);
+  --color-sand-500: oklch(0.635 0.02 80);
+  --color-sand-600: oklch(0.545 0.02 80);
+  --color-sand-700: oklch(0.465 0.02 80);
+  --color-sand-800: oklch(0.385 0.02 80);
+  --color-sand-900: oklch(0.3 0.02 80);
+  --color-sand-950: oklch(0.22 0.02 80);
+
+  --color-ink-50: oklch(0.975 0.025 265);
+  --color-ink-100: oklch(0.945 0.025 265);
+  --color-ink-200: oklch(0.89 0.035 265);
+  --color-ink-300: oklch(0.815 0.035 265);
+  --color-ink-400: oklch(0.72 0.035 265);
+  --color-ink-500: oklch(0.635 0.035 265);
+  --color-ink-600: oklch(0.545 0.035 265);
+  --color-ink-700: oklch(0.465 0.035 265);
+  --color-ink-800: oklch(0.385 0.035 265);
+  --color-ink-900: oklch(0.3 0.035 265);
+  --color-ink-950: oklch(0.22 0.035 265);
+  --font-sans: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+
+  --text-display: 2rem;
+  --text-display--line-height: 1.25;
+  --text-display--font-weight: 900;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-pop: pop 320ms var(--ease-spring);
+  --animate-rise: rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-ring: pulse-ring 1.8s ease-out infinite;
+  --animate-float: float 3s ease-in-out infinite;
+
+  @keyframes pop {
+    0% {
+      transform: scale(0.85);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    0% {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 var(--ring-color, var(--color-growth-400));
+    }
+    100% {
+      box-shadow: 0 0 0 14px transparent;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+}
+
+/* Semantic roles. Components use these, so light/dark is one switch. */
 :root {
-  --background: oklch(0.985 0.008 85);
-  --foreground: oklch(0.24 0.02 250);
-  --card: oklch(1 0 0);
-  --card-foreground: var(--foreground);
-  --muted: oklch(0.955 0.012 85);
-  --muted-foreground: oklch(0.5 0.02 250);
-  --border: oklch(0.91 0.012 85);
-  --input: oklch(0.88 0.014 85);
-  --primary: oklch(0.48 0.09 195);
-  --primary-foreground: oklch(0.985 0.008 85);
-  --primary-soft: oklch(0.94 0.035 195);
-  --accent: oklch(0.78 0.13 75);
-  --accent-foreground: oklch(0.28 0.05 60);
-  --success: oklch(0.6 0.13 155);
-  --destructive: oklch(0.58 0.2 27);
-  --destructive-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.48 0.09 195 / 0.45);
-  --radius: 0.875rem;
+  --background: var(--color-sand-50);
+  --surface: var(--color-white);
+  --surface-sunken: var(--color-sand-100);
+  --foreground: var(--color-ink-900);
+  --muted-foreground: var(--color-ink-600);
+  --border: var(--color-sand-200);
+  --border-strong: var(--color-sand-300);
+
+  --primary: var(--color-growth-600);
+  --primary-edge: var(--color-growth-700);
+  --primary-foreground: var(--color-white);
+  --primary-soft: var(--color-growth-100);
+  --primary-soft-foreground: var(--color-growth-800);
+
+  --accent: var(--color-insight-600);
+  --accent-edge: var(--color-insight-700);
+  --accent-soft: var(--color-insight-100);
+  --accent-soft-foreground: var(--color-insight-800);
+
+  --ring: var(--color-insight-400);
+  --shadow-color: oklch(0.45 0.03 80 / 0.12);
 }
 
 .dark {
-  --background: oklch(0.19 0.018 255);
-  --foreground: oklch(0.93 0.01 85);
-  --card: oklch(0.235 0.02 255);
-  --card-foreground: var(--foreground);
-  --muted: oklch(0.27 0.02 255);
-  --muted-foreground: oklch(0.7 0.015 250);
-  --border: oklch(0.32 0.02 255);
-  --input: oklch(0.36 0.02 255);
-  --primary: oklch(0.74 0.1 190);
-  --primary-foreground: oklch(0.2 0.03 220);
-  --primary-soft: oklch(0.3 0.045 200);
-  --accent: oklch(0.8 0.12 75);
-  --accent-foreground: oklch(0.25 0.05 60);
-  --success: oklch(0.72 0.14 155);
-  --destructive: oklch(0.66 0.19 25);
-  --destructive-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.74 0.1 190 / 0.5);
+  --background: var(--color-ink-950);
+  --surface: oklch(0.26 0.035 265);
+  --surface-sunken: oklch(0.31 0.035 265);
+  --foreground: var(--color-sand-100);
+  --muted-foreground: var(--color-ink-300);
+  --border: oklch(0.34 0.035 265);
+  --border-strong: oklch(0.42 0.035 265);
+
+  --primary-soft: oklch(0.33 0.07 160);
+  --primary-soft-foreground: var(--color-growth-200);
+  --accent-soft: oklch(0.33 0.08 278);
+  --accent-soft-foreground: var(--color-insight-200);
+
+  --ring: var(--color-insight-300);
+  --shadow-color: oklch(0 0 0 / 0.35);
 }
 
 @theme inline {
-  --font-sans: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
-
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
-  --color-input: var(--input);
+  --color-border-strong: var(--border-strong);
   --color-primary: var(--primary);
+  --color-primary-edge: var(--primary-edge);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
   --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-success: var(--success);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-accent-edge: var(--accent-edge);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
   --color-ring: var(--ring);
 
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 3px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
+  --shadow-card: 0 1px 2px var(--shadow-color), 0 8px 24px -12px var(--shadow-color);
+  --shadow-float: 0 12px 40px -12px var(--shadow-color);
 }
 
 @layer base {
@@ -80,20 +262,48 @@
   }
   html {
     -webkit-tap-highlight-color: transparent;
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "ss01";
   }
   :focus-visible {
     @apply ring-2 ring-ring ring-offset-2 ring-offset-background outline-none;
   }
+  ::selection {
+    @apply bg-insight-200 text-insight-900;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
 }
 
-/* Long-form reading text */
+/* Tactile 3D press, the signature interaction. Set --edge to the darker shade. */
+@utility tactile {
+  box-shadow: 0 4px 0 var(--edge, var(--color-border-strong));
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out,
+    filter 150ms;
+  &:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--edge, var(--color-border-strong));
+  }
+}
+
+/* Long-form reading text (lesson cards, summaries) */
 @utility prose-reader {
   font-size: 1.0625rem;
-  line-height: 2;
+  line-height: 2.05;
   text-align: justify;
   & p + p {
     margin-top: 1em;

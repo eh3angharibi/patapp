@@ -3,17 +3,20 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium [&_svg]:size-3",
+  "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold [&_svg]:size-3.5",
   {
     variants: {
       variant: {
-        default: "bg-primary-soft text-primary",
-        muted: "bg-muted text-muted-foreground",
-        success: "bg-success/15 text-success",
-        accent: "bg-accent/25 text-accent-foreground dark:text-accent",
+        neutral: "bg-surface-sunken text-muted-foreground",
+        growth: "bg-growth-100 text-growth-800 dark:bg-growth-900/50 dark:text-growth-200",
+        insight: "bg-insight-100 text-insight-800 dark:bg-insight-900/50 dark:text-insight-200",
+        streak: "bg-streak-100 text-streak-800 dark:bg-streak-900/50 dark:text-streak-200",
+        xp: "bg-xp-100 text-xp-800 dark:bg-xp-900/50 dark:text-xp-200",
+        audio: "bg-audio-100 text-audio-800 dark:bg-audio-900/50 dark:text-audio-200",
+        danger: "bg-danger-100 text-danger-800 dark:bg-danger-900/50 dark:text-danger-200",
       },
     },
-    defaultVariants: { variant: "default" },
+    defaultVariants: { variant: "neutral" },
   },
 );
 
