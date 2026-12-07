@@ -1,0 +1,15 @@
+{
+  "name": "pat-workspace",
+  "private": true,
+  "description": "Shortcuts so npm commands also work from the repository root; the app lives in BookReaderApp/.",
+  "scripts": {
+    "dev": "npm --prefix BookReaderApp run dev",
+    "build": "npm --prefix BookReaderApp run build",
+    "preview": "npm --prefix BookReaderApp run preview",
+    "test": "npm --prefix BookReaderApp run test",
+    "check": "npm --prefix BookReaderApp run check",
+    "db:migrate": "npm --prefix BookReaderApp run db:migrate",
+    "db:seed": "npm --prefix BookReaderApp run db:seed",
+    "user:role": "npm --prefix BookReaderApp run user:role --"
+  }
+}
