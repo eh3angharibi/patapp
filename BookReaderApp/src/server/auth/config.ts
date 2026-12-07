@@ -1,3 +1,4 @@
+import { and, eq } from "drizzle-orm";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
@@ -23,12 +24,15 @@ export type AuthOptions = {
   secret?: string;
   baseURL?: string;
   trustedOrigins?: string[];
-  /** Mobiles (09xxxxxxxxx) that get the admin role when their account is created. */
+  /** Mobiles (09xxxxxxxxx) that get the admin role once the number is verified by SMS. */
   adminPhones?: string[];
   rateLimit?: boolean;
 };
 
 const isCanonicalMobile = (value: string) => normalizeIranianMobile(value) === value;
+
+/** Better Auth needs a unique email; `.invalid` is reserved and never routable. */
+export const placeholderEmail = (phone: string) => `${phone}@phone.invalid`;
 
 export function createAuth(opts: AuthOptions) {
   const adminPhones = new Set(opts.adminPhones ?? []);
@@ -43,13 +47,21 @@ export function createAuth(opts: AuthOptions) {
     user: {
       additionalFields: {
         profileCompleted: { type: "boolean", required: false, defaultValue: false, input: false },
+        unverifiedSignup: {
+          type: "boolean",
+          required: false,
+          defaultValue: false,
+          input: false,
+          returned: false,
+        },
       },
     },
     session: {
       expiresIn: 60 * 60 * 24 * 30, // 30 days
       updateAge: 60 * 60 * 24, // refresh expiry at most daily
     },
-    // Email sign-up/sign-in stay off: accounts exist only through a verified mobile.
+    // Email sign-up/sign-in stay off. Accounts come from SMS verification or from
+    // registerWithPassword (simple sign-up), both keyed by mobile.
     emailAndPassword: {
       enabled: false,
       minPasswordLength: PASSWORD_MIN,
@@ -94,10 +106,13 @@ export function createAuth(opts: AuthOptions) {
       user: {
         create: {
           before: async (user) => {
-            const phone = (user as { phoneNumber?: string }).phoneNumber;
-            return {
-              data: { ...user, role: phone && adminPhones.has(phone) ? "admin" : "user" },
+            const { phoneNumber: phone, phoneNumberVerified } = user as {
+              phoneNumber?: string;
+              phoneNumberVerified?: boolean;
             };
+            // Only a number proven by SMS can claim an admin seat.
+            const isAdmin = !!phone && phoneNumberVerified === true && adminPhones.has(phone);
+            return { data: { ...user, role: isAdmin ? "admin" : "user" } };
           },
         },
       },
@@ -111,9 +126,37 @@ export function createAuth(opts: AuthOptions) {
         phoneNumberValidator: isCanonicalMobile,
         sendOTP: ({ phoneNumber, code }) => opts.sms.sendOtp(phoneNumber, code),
         signUpOnVerification: {
-          // Better Auth needs a unique email; `.invalid` is reserved and never routable.
-          getTempEmail: (phone) => `${phone}@phone.invalid`,
+          getTempEmail: placeholderEmail,
           getTempName: () => "کاربر",
+        },
+        // Runs after the number is verified and before the new session is created.
+        callbackOnVerification: async ({ phoneNumber, user }) => {
+          const [row] = await opts.db
+            .select({ unverifiedSignup: schema.users.unverifiedSignup, role: schema.users.role })
+            .from(schema.users)
+            .where(eq(schema.users.id, user.id));
+          if (!row) return;
+
+          if (row.unverifiedSignup) {
+            // The account was registered with this number but without proof of owning it.
+            // The verified owner takes it over: the old password and every old session go.
+            await opts.db
+              .delete(schema.accounts)
+              .where(
+                and(
+                  eq(schema.accounts.userId, user.id),
+                  eq(schema.accounts.providerId, "credential"),
+                ),
+              );
+            await opts.db.delete(schema.sessions).where(eq(schema.sessions.userId, user.id));
+          }
+          const promote = adminPhones.has(phoneNumber) && row.role !== "admin";
+          if (row.unverifiedSignup || promote) {
+            await opts.db
+              .update(schema.users)
+              .set({ unverifiedSignup: false, ...(promote ? { role: "admin" as const } : {}) })
+              .where(eq(schema.users.id, user.id));
+          }
         },
       }),
       admin({

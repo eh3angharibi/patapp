@@ -51,6 +51,11 @@ export const users = pgTable("users", {
   banExpires: timestamp({ withTimezone: true }),
   /** False until the user has chosen a name after their first OTP sign-in. */
   profileCompleted: boolean().notNull().default(false),
+  /**
+   * True for accounts made by the simple sign-up (password, no SMS). The number is not proven
+   * to belong to the user, so a later SMS verification by the real owner revokes that password.
+   */
+  unverifiedSignup: boolean().notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

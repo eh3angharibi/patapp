@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRight, KeyRound, Loader2, MessageSquareText } from "lucide-react";
+import { ArrowRight, KeyRound, Loader2, MessageSquareText, UserPlus } from "lucide-react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -11,13 +11,70 @@ import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage, type AuthErrorLike } from "@/lib/auth-errors";
 import { toPersianDigits } from "@/lib/persian";
+import { cn } from "@/lib/utils";
 import { otpSchema, passwordSchema, phoneSchema } from "@/lib/validation";
+import { signUpAction, type SignUpState } from "./actions";
 
 type Step = "phone" | "otp" | "password";
 
 const RESEND_SECONDS = 60;
 
+type Mode = "signin" | "signup";
+
+/** Login card: «ورود» (SMS code or password) and «ثبت‌نام» (simple sign-up, no SMS). */
 export function LoginForm({ next }: { next: string }) {
+  const [mode, setMode] = useState<Mode>("signin");
+  return (
+    <Card className="space-y-6 p-6 shadow-lg">
+      <div
+        role="tablist"
+        aria-label="نوع ورود"
+        className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1"
+      >
+        <Tab active={mode === "signin"} onClick={() => setMode("signin")}>
+          ورود
+        </Tab>
+        <Tab active={mode === "signup"} onClick={() => setMode("signup")}>
+          ثبت‌نام
+        </Tab>
+      </div>
+      {mode === "signin" ? (
+        <SignInPanel next={next} onSignUp={() => setMode("signup")} />
+      ) : (
+        <SignUpPanel next={next} onSignIn={() => setMode("signin")} />
+      )}
+    </Card>
+  );
+}
+
+function Tab({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={cn(
+        "h-9 rounded-sm text-sm font-medium transition-colors",
+        active
+          ? "bg-card text-foreground shadow-xs"
+          : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function SignInPanel({ next, onSignUp }: { next: string; onSignUp: () => void }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("phone");
   const [phoneInput, setPhoneInput] = useState("");
@@ -129,17 +186,17 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <Card className="space-y-6 p-6 shadow-lg">
+    <div className="space-y-6">
       <div className="space-y-1.5 text-center">
         <h1 className="text-xl font-bold">
-          {step === "otp" ? "کد تأیید را وارد کنید" : "ورود یا ثبت‌نام"}
+          {step === "otp" ? "کد تأیید را وارد کنید" : "ورود به حساب"}
         </h1>
         <p className="text-sm text-muted-foreground">
           {step === "otp"
             ? `کد ۶ رقمی به ${toPersianDigits(phone)} پیامک شد.`
             : step === "password"
               ? "با شماره موبایل و رمز عبور وارد شوید."
-              : "شماره موبایل خود را وارد کنید تا کد تأیید برایتان ارسال شود."}
+              : "با کد پیامکی وارد شوید. اگر حساب ندارید، با همین کد ساخته می‌شود."}
         </p>
       </div>
 
@@ -243,7 +300,17 @@ export function LoginForm({ next }: { next: string }) {
           </Button>
         </form>
       )}
-    </Card>
+      <p className="text-center text-sm text-muted-foreground">
+        پیامک در دسترس نیست؟{" "}
+        <button
+          type="button"
+          className="font-medium text-primary hover:underline"
+          onClick={onSignUp}
+        >
+          ثبت‌نام ساده با رمز عبور
+        </button>
+      </p>
+    </div>
   );
 }
 
@@ -273,5 +340,102 @@ function ErrorText({ children }: { children: string }) {
     <p role="alert" className="text-sm font-medium text-destructive">
       {children}
     </p>
+  );
+}
+
+function SignUpPanel({ next, onSignIn }: { next: string; onSignIn: () => void }) {
+  const [state, action, pending] = useActionState<SignUpState, FormData>(signUpAction, {});
+  const e = state.errors ?? {};
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1.5 text-center">
+        <h1 className="text-xl font-bold">ثبت‌نام ساده</h1>
+        <p className="text-sm text-muted-foreground">
+          بدون پیامک، با نام، شماره موبایل و رمز عبور حساب بسازید.
+        </p>
+      </div>
+
+      {/* key: remount with the echoed values after a failed submit */}
+      <form action={action} className="space-y-4" noValidate key={JSON.stringify(state.values)}>
+        <input type="hidden" name="next" value={next} />
+        <Field id="su-name" label="نام و نام خانوادگی" error={e.name}>
+          <Input
+            id="su-name"
+            name="name"
+            autoComplete="name"
+            defaultValue={state.values?.name}
+            aria-invalid={!!e.name}
+            autoFocus
+          />
+        </Field>
+        <Field id="su-phone" label="شماره موبایل" error={e.phone}>
+          <Input
+            id="su-phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            dir="ltr"
+            placeholder="09123456789"
+            className="text-left text-lg tracking-wider"
+            defaultValue={state.values?.phone}
+            aria-invalid={!!e.phone}
+          />
+        </Field>
+        <Field id="su-password" label="رمز عبور" error={e.password} hint="حداقل ۸ کاراکتر">
+          <Input
+            id="su-password"
+            name="password"
+            type="password"
+            dir="ltr"
+            autoComplete="new-password"
+            aria-invalid={!!e.password}
+          />
+        </Field>
+        {e.form && <ErrorText>{e.form}</ErrorText>}
+        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+          {pending ? <Loader2 className="animate-spin" /> : <UserPlus />}
+          ساخت حساب
+        </Button>
+      </form>
+
+      <p className="text-center text-sm text-muted-foreground">
+        حساب دارید یا با پیامک راحت‌ترید؟{" "}
+        <button
+          type="button"
+          className="font-medium text-primary hover:underline"
+          onClick={onSignIn}
+        >
+          ورود
+        </button>
+      </p>
+    </div>
+  );
+}
+
+function Field({
+  id,
+  label,
+  error,
+  hint,
+  children,
+}: {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+      {error ? (
+        <ErrorText>{error}</ErrorText>
+      ) : (
+        hint && <p className="text-xs text-muted-foreground">{hint}</p>
+      )}
+    </div>
   );
 }

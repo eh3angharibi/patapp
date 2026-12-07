@@ -4,6 +4,7 @@ import { openDatabase } from "@/server/db/client";
 import { runMigrations } from "@/server/db/migrate";
 import { users, verifications } from "@/server/db/schema";
 import { createAuth, OTP_COOLDOWN_CODE, OTP_MAX_ATTEMPTS } from "./config";
+import { PhoneTakenError, registerWithPassword } from "./register";
 
 const conn = openDatabase("pglite:memory");
 const db = conn.db;
@@ -120,6 +121,73 @@ describe("password sign-in", () => {
   it("does not expose email sign-up", async () => {
     await expect(
       auth.api.signUpEmail({ body: { email: "a@b.co", password: "12345678", name: "x" } }),
+    ).rejects.toThrow();
+  });
+});
+
+describe("simple sign-up (no SMS)", () => {
+  const signIn = (phone: string, password: string) =>
+    auth.api.signInPhoneNumber({ body: { phoneNumber: phone, password }, returnHeaders: true });
+
+  it("creates a completed, unverified account that can sign in with its password", async () => {
+    const phone = "09127777777";
+    await registerWithPassword(auth, db, { name: "سارا", phone, password: "simple-pass-1" });
+
+    const { headers } = await signIn(phone, "simple-pass-1");
+    const cookie = headers.get("set-cookie")!.split(";")[0]!;
+    const session = await auth.api.getSession({ headers: new Headers({ cookie }) });
+    expect(session?.user).toMatchObject({
+      name: "سارا",
+      phoneNumberVerified: false,
+      profileCompleted: true,
+      role: "user",
+    });
+  });
+
+  it("refuses a number that already has an account", async () => {
+    await expect(
+      registerWithPassword(auth, db, {
+        name: "دیگری",
+        phone: "09127777777",
+        password: "x-pass-123",
+      }),
+    ).rejects.toBeInstanceOf(PhoneTakenError);
+  });
+
+  it("never grants admin to an unverified number, even if it is in ADMIN_PHONES", async () => {
+    const phone = "09120000009";
+    const admins = createAuth({
+      db,
+      sms: { sendOtp: async (p, c) => void sent.set(p, c) },
+      secret: "test-secret-test-secret-test-secret-1234",
+      adminPhones: [phone],
+      rateLimit: false,
+    });
+    await registerWithPassword(admins, db, { name: "مهاجم", phone, password: "squatter-1" });
+    const [row] = await db.select().from(users).where(eq(users.phoneNumber, phone));
+    expect(row!.role).toBe("user");
+
+    // The real owner verifies by SMS: becomes admin, squatter loses password and sessions.
+    const squatter = await admins.api.signInPhoneNumber({
+      body: { phoneNumber: phone, password: "squatter-1" },
+      returnHeaders: true,
+    });
+    const squatterCookie = squatter.headers.get("set-cookie")!.split(";")[0]!;
+
+    await admins.api.sendPhoneNumberOTP({ body: { phoneNumber: phone } });
+    await admins.api.verifyPhoneNumber({ body: { phoneNumber: phone, code: sent.get(phone)! } });
+
+    const [after] = await db.select().from(users).where(eq(users.phoneNumber, phone));
+    expect(after).toMatchObject({
+      role: "admin",
+      unverifiedSignup: false,
+      phoneNumberVerified: true,
+    });
+    expect(
+      await admins.api.getSession({ headers: new Headers({ cookie: squatterCookie }) }),
+    ).toBeNull();
+    await expect(
+      admins.api.signInPhoneNumber({ body: { phoneNumber: phone, password: "squatter-1" } }),
     ).rejects.toThrow();
   });
 });
