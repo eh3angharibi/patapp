@@ -22,7 +22,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
     "user:role": "tsx scripts/make-admin.ts",
-    "preview": "tsx scripts/preview.ts"
+    "preview": "tsx scripts/preview.ts",
+    "preview:admin": "tsx scripts/preview-admin.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",

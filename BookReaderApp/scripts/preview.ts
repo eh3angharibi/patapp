@@ -49,6 +49,7 @@ if (!process.argv.includes("--no-build")) {
 const fresh = !existsSync(DB_DIR);
 run("db:migrate", runtime);
 if (fresh) run("db:seed", runtime);
+run("preview:admin", runtime);
 
 console.log(`\nپات — preview on http://localhost:${PORT}\n`);
 const server = spawn(process.execPath, [".next/standalone/server.js"], {
