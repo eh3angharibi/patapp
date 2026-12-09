@@ -21,6 +21,7 @@ RUN LOCAL_PREVIEW=1 \
     LOW_MEMORY_BUILD=1 \
     NODE_OPTIONS=--max-old-space-size=1536 \
     npx next build --webpack \
+ && mkdir -p public \
  && cp -r public .next/standalone/ \
  && cp -r .next/static .next/standalone/.next/
 
