@@ -2,7 +2,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Paths reachable without signing in. */
-const PUBLIC_PATHS = ["/login", "/api/auth", "/api/health"];
+const PUBLIC_PATHS = ["/login", "/landing", "/api/auth", "/api/health"];
 
 /** The design-system reference page; it is not served in production. */
 if (process.env.NODE_ENV !== "production") PUBLIC_PATHS.push("/design");
@@ -18,11 +18,13 @@ export function proxy(request: NextRequest) {
   }
 
   if (!getSessionCookie(request)) {
+    // Signed-out visitors to the home page see the landing page; signed-in users get the app.
+    if (pathname === "/") return NextResponse.rewrite(new URL("/landing", request.url));
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
     const url = new URL("/login", request.url);
-    if (pathname !== "/") url.searchParams.set("next", pathname + search);
+    url.searchParams.set("next", pathname + search);
     return NextResponse.redirect(url);
   }
   return NextResponse.next();
