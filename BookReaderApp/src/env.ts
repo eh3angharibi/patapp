@@ -47,11 +47,17 @@ const schema = z
       .transform((v) => v === "1"),
 
     /** `console` prints codes to the server log (development only). */
-    SMS_PROVIDER: z.enum(["console", "melipayamak"]).default("console"),
+    SMS_PROVIDER: z.enum(["console", "melipayamak", "smsir"]).default("console"),
     MELIPAYAMAK_USERNAME: z.string().optional(),
     MELIPAYAMAK_PASSWORD: z.string().optional(),
     /** Id of the approved OTP pattern (bodyId) in the Melipayamak panel. */
     MELIPAYAMAK_PATTERN_ID: z.coerce.number().int().positive().optional(),
+    /** sms.ir: API key from the panel's developer section. */
+    SMSIR_API_KEY: z.string().optional(),
+    /** sms.ir: id of the approved verify template. */
+    SMSIR_TEMPLATE_ID: z.coerce.number().int().positive().optional(),
+    /** sms.ir: name of the template variable that receives the code (`#CODE#` -> `CODE`). */
+    SMSIR_PARAMETER_NAME: z.string().min(1).default("CODE"),
   })
   .superRefine((e, ctx) => {
     if (e.LOCAL_PREVIEW && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(e.APP_URL)) {
@@ -101,6 +107,12 @@ const schema = z
       ] as const) {
         if (!e[key])
           ctx.addIssue({ code: "custom", path: [key], message: "is required for melipayamak" });
+      }
+    }
+    if (e.SMS_PROVIDER === "smsir") {
+      for (const key of ["SMSIR_API_KEY", "SMSIR_TEMPLATE_ID"] as const) {
+        if (!e[key])
+          ctx.addIssue({ code: "custom", path: [key], message: "is required for smsir" });
       }
     }
   });

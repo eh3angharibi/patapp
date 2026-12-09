@@ -55,8 +55,9 @@ npm run dev          # http://localhost:3000
 | `STORAGE_DIR`                                                            | `./.data/uploads`       | پوشه فایل‌های بارگذاری‌شده (جلد، تصویر، صوت)، بیرون از `public`. در production باید مسیر مطلق و روی دیسک ماندگار باشد                                      |
 | `BETTER_AUTH_SECRET`                                                     | —                       | امضای کوکی سشن، حداقل ۳۲ کاراکتر (`openssl rand -base64 32`). در production الزامی                                                                         |
 | `ADMIN_PHONES`                                                           | خالی                    | موبایل‌هایی (جداشده با ویرگول) که با اولین تأیید پیامکی مدیر می‌شوند                                                                                       |
-| `SMS_PROVIDER`                                                           | `console`               | `console` (کد در لاگ سرور) یا `melipayamak`. در production نباید `console` باشد                                                                            |
+| `SMS_PROVIDER`                                                           | `console`               | `console` (کد در لاگ سرور)، `smsir` یا `melipayamak`. در production نباید `console` باشد                                                                   |
 | `MELIPAYAMAK_USERNAME`، `MELIPAYAMAK_PASSWORD`، `MELIPAYAMAK_PATTERN_ID` | —                       | برای ارسال واقعی پیامک (شماره الگوی تأییدشده OTP در پنل ملی‌پیامک)                                                                                         |
+| `SMSIR_API_KEY`، `SMSIR_TEMPLATE_ID`، `SMSIR_PARAMETER_NAME`             | —، —، `CODE`            | برای sms.ir: کلید API، شناسه قالب تأییدشده verify و نام متغیر قالب بدون `#` (برای `#CODE#` همان `CODE`)                                                    |
 | `LOCAL_PREVIEW`                                                          | `0`                     | با `1`، build تولیدی روی همین سیستم با PGlite و پیامک console اجرا می‌شود (فقط برای دیدن نسخه نهایی پیش از استقرار؛ فقط وقتی `APP_URL` روی localhost باشد) |
 
 ## صفحه‌ها
@@ -225,7 +226,7 @@ src/
     storage/            ذخیره فایل (دیسک محلی؛ رابط Storage)
     media/              تشخیص نوع و اندازه فایل، بازه‌های Range
     admin/              تبدیل خطای سرویس به وضعیت فرم
-    sms/                ارسال پیامک: console و ملی‌پیامک
+    sms/                ارسال پیامک: console، sms.ir و ملی‌پیامک
     seed/               محتوای نمونه
   env.ts                اعتبارسنجی متغیرهای محیطی
   proxy.ts              هدایت مهمان به ورود
@@ -286,7 +287,7 @@ scripts/                migrate، seed، make-admin، preview، preview-admin، 
 - **رازها:** آن‌ها را هنگام اجرا، به‌صورت متغیر محیطی بدهید. در `.env` یا `.env.production` نگذارید، چون build از این فایل‌ها یک نسخه در خروجی standalone کپی می‌کند.
 - `STORAGE_DIR` را با مسیر مطلق روی دیسکی بگذارید که با هر استقرار پاک نشود، و از آن همراه دیتابیس پشتیبان بگیرید. (`server.js` پوشه کاری را به `.next/standalone` تغییر می‌دهد؛ مسیر نسبی داخل خروجی build می‌افتد.)
 - پیش از اجرای نسخه تازه، `npm run db:migrate` را اجرا کنید. برای probe استقرار از `/api/health` استفاده کنید.
-- **لیارا:** `Dockerfile` و `liara.json` در ریشه مخزن‌اند (پلتفرم Docker، چون برنامه در زیرپوشه است). لیارا از گیت‌هاب، شاخه `main`، build می‌گیرد؛ هنگام شروع، migrationها خودکار اجرا می‌شوند. یک دیسک با نام `uploads` لازم است (به `/app/uploads` وصل می‌شود و `STORAGE_DIR` همین است). متغیرهای `DATABASE_URL`، `APP_URL`، `BETTER_AUTH_SECRET`، `ADMIN_PHONES` و `SMS_PROVIDER=melipayamak` با سه متغیر ملی‌پیامک را در تنظیمات برنامه بگذارید.
+- **لیارا:** `Dockerfile` و `liara.json` در ریشه مخزن‌اند (پلتفرم Docker، چون برنامه در زیرپوشه است). لیارا از گیت‌هاب، شاخه `main`، build می‌گیرد؛ هنگام شروع، migrationها خودکار اجرا می‌شوند. یک دیسک با نام `uploads` لازم است (به `/app/uploads` وصل می‌شود و `STORAGE_DIR` همین است). متغیرهای `DATABASE_URL`، `APP_URL`، `BETTER_AUTH_SECRET`، `ADMIN_PHONES` و `SMS_PROVIDER=smsir` با `SMSIR_API_KEY` و `SMSIR_TEMPLATE_ID` را در تنظیمات برنامه بگذارید.
 
 ### پیش‌نمایش محلی نسخه تولیدی
 
