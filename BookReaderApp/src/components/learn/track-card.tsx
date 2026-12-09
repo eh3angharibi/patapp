@@ -1,4 +1,3 @@
-import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { createElement } from "react";
 import { Progress } from "@/components/ui/progress";
@@ -110,38 +109,6 @@ export function TrackCard({ track, className }: { track: TrackSummary; className
           </span>
         </div>
       </div>
-    </Link>
-  );
-}
-
-/** Compact row for a track; one thumb-sized tap target per row. */
-export function TrackRow({ track }: { track: TrackSummary }) {
-  const finished = track.steps > 0 && track.done === track.steps;
-  return (
-    <Link
-      href={`/paths/${track.slug}`}
-      className="flex min-h-18 pressable items-center gap-3 rounded-2xl bg-surface px-3 py-3 shadow-soft"
-    >
-      <TrackTile icon={track.icon} tone={track.tone} />
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="truncate font-black">{track.title}</h3>
-          <span
-            className={cn(
-              "shrink-0 text-xs text-muted-foreground",
-              finished && "font-bold text-success",
-            )}
-          >
-            {progressText(track)}
-          </span>
-        </div>
-        <Progress
-          value={pct(track)}
-          label={`پیشرفت ${track.title}`}
-          barClassName={finished ? "bg-success" : TONES[toneOf(track.tone)].bar}
-        />
-      </div>
-      <ChevronLeft className="size-5 shrink-0 text-muted-foreground" aria-hidden />
     </Link>
   );
 }

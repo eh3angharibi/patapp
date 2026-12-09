@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import {
   activityDays,
@@ -261,8 +261,6 @@ export async function getContinueReading(db: Db, userId: string) {
   return row ?? null;
 }
 
-export type ContentCard = Awaited<ReturnType<typeof listLibrary>>[number];
-
 /** Published contents, newest first, with the user's progress and bookmark. */
 export async function listLibrary(
   db: Db,
@@ -424,15 +422,6 @@ export async function tracksContaining(db: Db, contentId: string) {
     .innerJoin(tracks, and(eq(tracks.id, trackSteps.trackId), eq(tracks.status, "published")))
     .where(eq(trackSteps.contentId, contentId))
     .orderBy(asc(tracks.kind), asc(tracks.position));
-}
-
-/** Recently active days (used by tests and future profile views). */
-export async function activityBetween(db: Db, userId: string, from: string) {
-  return db
-    .select()
-    .from(activityDays)
-    .where(and(eq(activityDays.userId, userId), gte(activityDays.day, from)))
-    .orderBy(asc(activityDays.day));
 }
 
 /** Ids of contents that sit in any of the given published tracks (for personal suggestions). */

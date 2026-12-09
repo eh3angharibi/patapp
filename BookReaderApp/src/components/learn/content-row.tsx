@@ -133,31 +133,6 @@ export function ContentTile({ item, className }: { item: ContentRowData; classNa
   );
 }
 
-/** A content as a compact list row. */
-export function ContentRow({ item, href }: { item: ContentRowData; href?: string }) {
-  return (
-    <Link
-      href={(href ?? `/read/${item.slug}`) as `/read/${string}`}
-      className="flex pressable items-center gap-4 rounded-2xl bg-surface p-3 shadow-soft"
-    >
-      <ContentThumb
-        kind={item.kind}
-        title={item.title}
-        author={item.author}
-        coverId={item.coverMediaId}
-      />
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="text-xs text-muted-foreground">
-          {KIND_LABEL[item.kind]} · {LEVEL_LABEL[item.level]}
-        </p>
-        <h3 className="leading-snug font-black">{item.title}</h3>
-        {item.author && <p className="truncate text-sm text-muted-foreground">{item.author}</p>}
-        <Meta item={item} />
-      </div>
-    </Link>
-  );
-}
-
 /**
  * A content as a circle, no card (story-style): the cover, or a tone disc
  * with a book/article icon, inside a progress ring; the title underneath.
