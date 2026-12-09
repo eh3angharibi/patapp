@@ -19,6 +19,7 @@ const { env } = await import("../src/env");
 const { openDatabase } = await import("../src/server/db/client");
 const { accounts, users } = await import("../src/server/db/schema");
 const { placeholderEmail } = await import("../src/server/auth/config");
+const { ADMIN_PHONE } = await import("../src/lib/admin-access");
 
 if (!env.LOCAL_PREVIEW || !env.DATABASE_URL.startsWith("pglite:")) {
   console.error("preview-admin only runs for the local preview database.");
@@ -26,7 +27,7 @@ if (!env.LOCAL_PREVIEW || !env.DATABASE_URL.startsWith("pglite:")) {
 }
 
 const FILE = path.resolve(".data/preview-admin.txt");
-const PHONE = "09120000002";
+const PHONE = ADMIN_PHONE;
 const NAME = "مدیر نمونه";
 
 const saved = existsSync(FILE) ? readFileSync(FILE, "utf8") : "";

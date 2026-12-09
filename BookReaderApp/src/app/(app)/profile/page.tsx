@@ -26,6 +26,7 @@ import { toPersianDigits } from "@/lib/persian";
 import { roleModel } from "@/lib/role-models";
 import { durationParts } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { isAdminUser } from "@/lib/admin-access";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { getLearnerReport } from "@/server/services/learning";
@@ -83,9 +84,9 @@ export default async function ProfilePage() {
             {toPersianDigits(user.phoneNumber ?? "")}
           </p>
         </div>
-        {(user.role === "admin" || !user.phoneNumberVerified) && (
+        {(isAdminUser(user) || !user.phoneNumberVerified) && (
           <div className="flex flex-wrap justify-center gap-1.5">
-            {user.role === "admin" && (
+            {isAdminUser(user) && (
               <Badge variant="primary">
                 <ShieldCheck /> مدیر سامانه
               </Badge>
@@ -196,7 +197,7 @@ export default async function ProfilePage() {
           </span>
           <ChevronLeft className="size-5 text-muted-foreground" aria-hidden />
         </Link>
-        {user.role === "admin" && (
+        {isAdminUser(user) && (
           <Link
             href="/admin"
             className="flex h-12 items-center gap-3 rounded-xl px-3 hover:bg-surface-sunken active:bg-surface-sunken"

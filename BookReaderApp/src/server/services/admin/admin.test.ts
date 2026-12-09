@@ -36,7 +36,7 @@ import {
   setTrackStatus,
   updateTrack,
 } from "./tracks";
-import { listUsers, setUserBanned, setUserRole } from "./users";
+import { listUsers, setUserBanned } from "./users";
 
 const conn = openDatabase("pglite:memory");
 const db = conn.db;
@@ -190,18 +190,12 @@ describe("tracks", () => {
 });
 
 describe("users", () => {
-  it("finds users by Persian-digit phone and changes roles", async () => {
+  it("finds users by Persian-digit phone", async () => {
     expect((await listUsers(db, { q: "۰۹۱۲۱۲۳" })).map((u) => u.id)).toEqual(["u2"]);
-    await setUserRole(db, ADMIN, "u2", "admin");
-    expect((await listUsers(db, { role: "admin" })).map((u) => u.id).sort()).toEqual(
-      [ADMIN, "u2"].sort(),
-    );
-    await expect(setUserBanned(db, ADMIN, "u2", true)).rejects.toThrow(AdminRuleError);
-    await setUserRole(db, ADMIN, "u2", "user");
+    expect((await listUsers(db, { role: "admin" })).map((u) => u.id)).toEqual([ADMIN]);
   });
 
   it("refuses changes to your own account", async () => {
-    await expect(setUserRole(db, ADMIN, ADMIN, "user")).rejects.toThrow(AdminRuleError);
     await expect(setUserBanned(db, ADMIN, ADMIN, true)).rejects.toThrow(AdminRuleError);
   });
 
@@ -234,7 +228,6 @@ describe("audit and stats", () => {
       "section.move",
       "track.publish",
       "step.add",
-      "user.role",
       "user.ban",
     ]) {
       expect(actions.has(a)).toBe(true);

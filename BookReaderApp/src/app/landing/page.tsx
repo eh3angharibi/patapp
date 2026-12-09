@@ -164,11 +164,11 @@ export default function LandingPage() {
         <section className="relative">
           <span
             aria-hidden
-            className="absolute -top-40 -end-40 size-[32rem] rounded-full bg-navy-200/40 blur-3xl dark:bg-navy-700/25"
+            className="absolute -end-40 -top-40 size-[32rem] rounded-full bg-navy-200/40 blur-3xl dark:bg-navy-700/25"
           />
           <span
             aria-hidden
-            className="absolute top-40 -start-40 size-96 rounded-full bg-brass-200/40 blur-3xl dark:bg-brass-800/15"
+            className="absolute -start-40 top-40 size-96 rounded-full bg-brass-200/40 blur-3xl dark:bg-brass-800/15"
           />
           <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pt-12 pb-20 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:pt-20 lg:pb-28">
             <div className="animate-rise space-y-7 text-center lg:text-start">
@@ -273,7 +273,7 @@ export default function LandingPage() {
                 <li key={b.title}>
                   <Link
                     href={APP_HREF}
-                    className="group pressable flex h-full flex-col rounded-3xl border border-border bg-background p-4 shadow-card transition-shadow hover:shadow-float"
+                    className="group flex h-full pressable flex-col rounded-3xl border border-border bg-background p-4 shadow-card transition-shadow hover:shadow-float"
                   >
                     <div className="grid place-items-center rounded-2xl bg-surface-sunken/70 py-6">
                       <BookCover
@@ -334,7 +334,7 @@ export default function LandingPage() {
         <section id="free" className="scroll-mt-20">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
             <div className="relative overflow-hidden rounded-[2rem] bg-linear-to-br from-navy-800 to-navy-950 px-6 py-14 text-center text-navy-50 shadow-float sm:px-12 lg:py-20">
-              <Chessboard className="absolute -bottom-24 -left-24 size-96 text-navy-700/40 [mask-image:radial-gradient(circle_at_bottom_left,black_15%,transparent_70%)]" />
+              <Chessboard className="absolute -bottom-24 -left-24 size-96 [mask-image:radial-gradient(circle_at_bottom_left,black_15%,transparent_70%)] text-navy-700/40" />
               <span
                 aria-hidden
                 className="absolute -end-24 -top-24 size-72 rounded-full bg-navy-600/30 blur-2xl"
@@ -350,7 +350,7 @@ export default function LandingPage() {
                 </p>
                 <Link
                   href={APP_HREF}
-                  className="pressable inline-flex h-14 items-center gap-2 rounded-full bg-white px-8 text-lg font-black text-navy-900 shadow-float hover:bg-navy-50"
+                  className="inline-flex h-14 pressable items-center gap-2 rounded-full bg-white px-8 text-lg font-black text-navy-900 shadow-float hover:bg-navy-50"
                 >
                   همین حالا شروع کنید
                   <ArrowLeft className="size-5" />
@@ -388,8 +388,11 @@ function SectionHead({ kicker, title, text }: { kicker: string; title: string; t
 function PhoneMock() {
   const week = [3, 5, 2, 6, 4, 7, 5];
   return (
-    <div aria-hidden className="relative mx-auto w-full max-w-[19rem] animate-rise lg:max-w-[20rem]">
-      <Chessboard className="absolute -top-10 -end-14 size-56 text-navy-200/60 [mask-image:radial-gradient(circle,black_10%,transparent_70%)] dark:text-navy-800/60" />
+    <div
+      aria-hidden
+      className="relative mx-auto w-full max-w-[19rem] animate-rise lg:max-w-[20rem]"
+    >
+      <Chessboard className="absolute -end-14 -top-10 size-56 [mask-image:radial-gradient(circle,black_10%,transparent_70%)] text-navy-200/60 dark:text-navy-800/60" />
       <div className="relative rotate-[-3deg] rounded-[2.75rem] border-[10px] border-navy-950 bg-background p-4 pt-8 shadow-[0_40px_80px_-30px_var(--shadow-color),0_20px_40px_-20px_oklch(0_0_0/0.35)] dark:border-black">
         <span className="absolute top-2.5 left-1/2 h-5 w-24 -translate-x-1/2 rounded-full bg-navy-950 dark:bg-black" />
 
@@ -402,7 +405,8 @@ function PhoneMock() {
             <p className="text-sm font-black">صبح بخیر، مریم</p>
           </div>
           <span className="flex h-7 items-center gap-1 rounded-full bg-highlight-soft px-2.5 text-xs font-black text-highlight-soft-foreground">
-            <Flame className="size-3.5 fill-current" />۱۲
+            <Flame className="size-3.5 fill-current" />
+            ۱۲
           </span>
         </div>
 

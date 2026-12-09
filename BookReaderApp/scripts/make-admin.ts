@@ -1,11 +1,11 @@
 /**
  * Gives (or removes) the admin role for an existing user.
  *
- *   npm run user:role -- 09123456789          -> admin
+ *   npm run user:role -- 09191695744          -> admin (only ADMIN_PHONE can be admin)
  *   npm run user:role -- 09123456789 user     -> regular user
  *
  * With the embedded dev database, stop `npm run dev` first: PGlite allows one process at a time.
- * New admins can also be created by listing their mobile in ADMIN_PHONES before they sign up.
+ * The admin number is fixed in src/lib/admin-access.ts; it also becomes admin on its first SMS login.
  */
 import nextEnv from "@next/env";
 
@@ -16,6 +16,7 @@ const { env } = await import("../src/env");
 const { openDatabase } = await import("../src/server/db/client");
 const { users, sessions } = await import("../src/server/db/schema");
 const { normalizeIranianMobile } = await import("../src/lib/persian");
+const { ADMIN_PHONE } = await import("../src/lib/admin-access");
 
 const [rawPhone, rawRole = "admin"] = process.argv.slice(2);
 const phone = normalizeIranianMobile(rawPhone ?? "");
@@ -24,11 +25,17 @@ if (!phone || (rawRole !== "admin" && rawRole !== "user")) {
   process.exit(1);
 }
 
+if (rawRole === "admin" && phone !== ADMIN_PHONE) {
+  console.error(`Only ${ADMIN_PHONE} can be admin (src/lib/admin-access.ts).`);
+  process.exit(1);
+}
+
 const { db, close } = openDatabase(env.DATABASE_URL);
 try {
   const [user] = await db
     .update(users)
-    .set({ role: rawRole })
+    // Run by someone with database access, so the admin number counts as verified.
+    .set(rawRole === "admin" ? { role: rawRole, phoneNumberVerified: true } : { role: rawRole })
     .where(eq(users.phoneNumber, phone))
     .returning({ id: users.id, name: users.name });
   if (!user) {

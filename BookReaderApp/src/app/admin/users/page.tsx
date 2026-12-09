@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { listUsers } from "@/server/services/admin/users";
-import { setBannedAction, setRoleAction } from "./actions";
+import { setBannedAction } from "./actions";
 
 export const metadata: Metadata = { title: "کاربران" };
 
@@ -120,20 +120,6 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 </dl>
                 {!self && (
                   <div className="flex flex-wrap gap-2">
-                    <ActionForm action={setRoleAction.bind(null, u.id, isAdmin ? "user" : "admin")}>
-                      <ConfirmSubmit
-                        message={
-                          isAdmin
-                            ? `دسترسی مدیر از «${u.name}» گرفته شود؟`
-                            : `«${u.name}» مدیر شود؟ به همه بخش‌های پنل دسترسی خواهد داشت.`
-                        }
-                        variant="secondary"
-                        className="flex-1 sm:flex-none"
-                        disabled={u.banned}
-                      >
-                        {isAdmin ? "گرفتن نقش مدیر" : "مدیر کردن"}
-                      </ConfirmSubmit>
-                    </ActionForm>
                     <ActionForm action={setBannedAction.bind(null, u.id, !u.banned)}>
                       <ConfirmSubmit
                         message={

@@ -4,10 +4,16 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Avatar } from "@/components/ui/avatar";
+import { isAdminUser } from "@/lib/admin-access";
 import { ActivityTracker } from "./activity-tracker";
 import { BottomNav, SideNav } from "./nav";
 
-type ShellUser = { name: string; role?: string | null };
+type ShellUser = {
+  name: string;
+  role?: string | null;
+  phoneNumber?: string | null;
+  phoneNumberVerified?: boolean | null;
+};
 
 /**
  * Learner app frame.
@@ -25,7 +31,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: ReactN
         <Logo className="px-2" />
         <SideNav />
         <div className="mt-auto space-y-1 border-t pt-3">
-          {user.role === "admin" && (
+          {isAdminUser(user) && (
             <Link
               href="/admin"
               className="flex h-10 items-center gap-3 rounded-xl px-3 text-muted-foreground hover:bg-surface-sunken hover:text-foreground"

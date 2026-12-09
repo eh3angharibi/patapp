@@ -42,15 +42,6 @@ async function getTarget(db: Db, actorId: string, userId: string) {
   return user;
 }
 
-export async function setUserRole(db: Db, actorId: string, userId: string, role: "user" | "admin") {
-  const user = await getTarget(db, actorId, userId);
-  if (user.role === role) return;
-  await db.transaction(async (tx) => {
-    await tx.update(users).set({ role }).where(eq(users.id, userId));
-    await audit(tx, actorId, "user.role", { type: "user", id: userId }, { name: user.name, role });
-  });
-}
-
 /** Banning also ends every session of the user, so it applies at once. */
 export async function setUserBanned(db: Db, actorId: string, userId: string, banned: boolean) {
   const user = await getTarget(db, actorId, userId);

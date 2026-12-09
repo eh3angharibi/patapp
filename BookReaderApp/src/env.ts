@@ -5,16 +5,6 @@ import { z } from "zod";
  * Server environment, validated once at startup.
  * Do not import from client components.
  */
-const phoneList = z
-  .string()
-  .default("")
-  .transform((v) =>
-    v
-      .split(",")
-      .map((p) => p.trim())
-      .filter(Boolean),
-  );
-
 const schema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -34,8 +24,6 @@ const schema = z
 
     /** Signs session cookies. Generate with `openssl rand -base64 32`. */
     BETTER_AUTH_SECRET: z.string().min(32).optional(),
-    /** Comma-separated mobiles that become admins when they first sign up. */
-    ADMIN_PHONES: phoneList,
 
     /**
      * `1` lets a production build run on this machine with PGlite and console SMS, to try the

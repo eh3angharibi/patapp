@@ -9,6 +9,7 @@ import { SEED_CONTENTS, SEED_TRACKS, type SeedContent, type SeedTrack } from "./
  * Upserts the sample catalog by slug. Safe to run repeatedly: sections and
  * steps of seeded items are replaced, and nothing else is touched. Learner
  * progress on a seeded content is kept unless its sections change.
+ * `startAfter` gives the last taken position per track kind, to place new tracks after it.
  */
 export async function seedCatalog(
   db: Db,
@@ -16,6 +17,7 @@ export async function seedCatalog(
     contents: SEED_CONTENTS,
     tracks: SEED_TRACKS,
   },
+  startAfter: { category: number; style: number } = { category: 0, style: 0 },
 ) {
   const publishedAt = new Date();
   await db.transaction(async (tx) => {
@@ -72,7 +74,7 @@ export async function seedCatalog(
         .set({ position: sql`-${tracks.position} - 1000` })
         .where(inArray(tracks.slug, slugs));
     }
-    const positions = { category: 0, style: 0 };
+    const positions = { ...startAfter };
     for (const t of catalog.tracks) {
       const values = {
         slug: t.slug,

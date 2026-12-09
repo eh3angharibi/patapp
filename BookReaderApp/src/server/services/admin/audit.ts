@@ -66,4 +66,5 @@ export const AUDIT_LABEL: Record<string, string> = {
   "user.unban": "کاربر را از مسدودی خارج کرد",
   "media.upload": "فایل بارگذاری کرد",
   "media.delete": "فایل را حذف کرد",
+  "seed.sample": "محتوای نمونه را افزود",
 };

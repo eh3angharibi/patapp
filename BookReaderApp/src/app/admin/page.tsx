@@ -142,7 +142,9 @@ export default async function AdminDashboard() {
                 return (
                   <li key={e.id} className="py-2.5 text-sm">
                     <p>
-                      <span className="font-bold">{e.actorName ?? "مدیر حذف‌شده"}</span>{" "}
+                      <span className="font-bold">
+                        {e.actorName ?? (e.entityType === "system" ? "سامانه" : "مدیر حذف‌شده")}
+                      </span>{" "}
                       {AUDIT_LABEL[e.action] ?? e.action}
                       {title && <span className="font-bold">: «{title}»</span>}
                     </p>

@@ -21,7 +21,7 @@
       "runtimeExecutable": "cmd",
       "runtimeArgs": [
         "/c",
-        "set ADMIN_PHONES=09120000002&& npm --prefix BookReaderApp run preview"
+        "npm --prefix BookReaderApp run preview"
       ],
       "port": 3100,
       "autoPort": false
