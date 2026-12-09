@@ -286,7 +286,7 @@ scripts/                migrate، seed، make-admin، preview، preview-admin، 
 - **رازها:** آن‌ها را هنگام اجرا، به‌صورت متغیر محیطی بدهید. در `.env` یا `.env.production` نگذارید، چون build از این فایل‌ها یک نسخه در خروجی standalone کپی می‌کند.
 - `STORAGE_DIR` را با مسیر مطلق روی دیسکی بگذارید که با هر استقرار پاک نشود، و از آن همراه دیتابیس پشتیبان بگیرید. (`server.js` پوشه کاری را به `.next/standalone` تغییر می‌دهد؛ مسیر نسبی داخل خروجی build می‌افتد.)
 - پیش از اجرای نسخه تازه، `npm run db:migrate` را اجرا کنید. برای probe استقرار از `/api/health` استفاده کنید.
-- Dockerfile و راهنمای کامل استقرار در فاز ۶ می‌آیند.
+- **لیارا:** `Dockerfile` و `liara.json` در ریشه مخزن‌اند (پلتفرم Docker، چون برنامه در زیرپوشه است). لیارا از گیت‌هاب، شاخه `main`، build می‌گیرد؛ هنگام شروع، migrationها خودکار اجرا می‌شوند. یک دیسک با نام `uploads` لازم است (به `/app/uploads` وصل می‌شود و `STORAGE_DIR` همین است). متغیرهای `DATABASE_URL`، `APP_URL`، `BETTER_AUTH_SECRET`، `ADMIN_PHONES` و `SMS_PROVIDER=melipayamak` با سه متغیر ملی‌پیامک را در تنظیمات برنامه بگذارید.
 
 ### پیش‌نمایش محلی نسخه تولیدی
 
