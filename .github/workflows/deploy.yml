@@ -1,0 +1,60 @@
+# Builds the app on GitHub and deploys the ready output to Liara on every push to main.
+# Needs the repository secret LIARA_API_TOKEN (console.liara.ir/API).
+name: Deploy to Liara
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: BookReaderApp
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: BookReaderApp/package-lock.json
+
+      - run: npm ci
+
+      - name: Build
+        # Placeholder values only pass env validation; real secrets are Liara env vars.
+        env:
+          LOCAL_PREVIEW: "1"
+          APP_URL: http://localhost:3000
+          DATABASE_URL: "pglite:memory"
+          STORAGE_DIR: /tmp/build-uploads
+          BETTER_AUTH_SECRET: build-only-placeholder-never-used-at-runtime
+        run: npm run build
+
+      - name: Package
+        run: |
+          out=.next/standalone
+          mkdir -p public "$out/.next"
+          cp -r public "$out/"
+          cp -r .next/static "$out/.next/"
+          npx esbuild scripts/migrate-deploy.ts --bundle --platform=node --format=esm \
+            --target=node22 --external:@electric-sql/pglite --outfile="$out/migrate/migrate.mjs" \
+            "--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);"
+          cp -r src/server/db/migrations "$out/migrate/migrations"
+          mkdir -p ../release
+          tar -czf ../release/app.tar.gz -C "$out" .
+          cp ../deploy/Dockerfile ../deploy/liara.json ../release/
+
+      - name: Deploy
+        working-directory: release
+        env:
+          LIARA_TOKEN: ${{ secrets.LIARA_API_TOKEN }}
+        run: npx --yes @liara/cli@9 deploy --app=patapp --api-token="$LIARA_TOKEN" --no-app-logs
