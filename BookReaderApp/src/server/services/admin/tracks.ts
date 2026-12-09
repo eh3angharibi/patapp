@@ -6,6 +6,7 @@ import type { TrackInput } from "@/lib/admin-schemas";
 import { audit, type Tx } from "./audit";
 import { newSlug } from "./contents";
 import { AdminRuleError, isUniqueViolation, NotFoundError } from "./errors";
+import { assertMediaKind } from "./media";
 import { moveInGroup } from "./ordering";
 
 const stepCount = sql<number>`(select count(*) from ${trackSteps} where ${trackSteps.trackId} = "tracks"."id")::int`;
@@ -18,6 +19,7 @@ function trackValues(input: TrackInput) {
     description: input.description,
     icon: input.icon,
     tone: input.tone,
+    coverMediaId: input.coverMediaId ?? null,
   };
 }
 
@@ -95,6 +97,8 @@ export async function getTrackForEdit(db: Db, id: string) {
 export async function createTrack(db: Db, actorId: string, input: TrackInput) {
   return writeOrSlugError(() =>
     db.transaction(async (tx) => {
+      if (input.coverMediaId)
+        await assertMediaKind(tx, input.coverMediaId, "image", "coverMediaId");
       const [row] = await tx
         .insert(tracks)
         .values({
@@ -120,6 +124,8 @@ export async function updateTrack(db: Db, actorId: string, id: string, input: Tr
     db.transaction(async (tx) => {
       const [current] = await tx.select().from(tracks).where(eq(tracks.id, id));
       if (!current) throw new NotFoundError();
+      if (input.coverMediaId)
+        await assertMediaKind(tx, input.coverMediaId, "image", "coverMediaId");
       await tx
         .update(tracks)
         .set({

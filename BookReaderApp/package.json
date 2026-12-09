@@ -21,6 +21,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:studio": "drizzle-kit studio",
+    "db:test-images": "tsx scripts/seed-test-images.ts",
     "user:role": "tsx scripts/make-admin.ts",
     "preview": "tsx scripts/preview.ts",
     "preview:admin": "tsx scripts/preview-admin.ts"

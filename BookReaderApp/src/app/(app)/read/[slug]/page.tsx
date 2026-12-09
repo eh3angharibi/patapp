@@ -63,7 +63,7 @@ export default async function ReaderPage({ params, searchParams }: Props) {
 
   const back = track
     ? { href: `/paths/${track.slug}` as Route, label: track.title }
-    : { href: "/library" as Route, label: "کتابخانه" };
+    : { href: "/library" as Route, label: "مسیر مدیریت" };
 
   const bookmark = (
     <form action={toggleBookmarkAction.bind(null, content.id, content.slug)}>

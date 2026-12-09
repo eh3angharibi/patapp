@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, gte, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import {
   activityDays,
@@ -137,6 +137,7 @@ export type TrackSummary = {
   tagline: string;
   icon: string;
   tone: string;
+  coverMediaId: string | null;
   steps: number;
   done: number;
 };
@@ -152,6 +153,7 @@ export async function listTracks(db: Db, userId: string) {
       tagline: tracks.tagline,
       icon: tracks.icon,
       tone: tracks.tone,
+      coverMediaId: tracks.coverMediaId,
       steps: sql<number>`count(${contents.id})::int`,
       done: sql<number>`count(${contentProgress.completedAt})::int`,
     })
@@ -431,4 +433,15 @@ export async function activityBetween(db: Db, userId: string, from: string) {
     .from(activityDays)
     .where(and(eq(activityDays.userId, userId), gte(activityDays.day, from)))
     .orderBy(asc(activityDays.day));
+}
+
+/** Ids of contents that sit in any of the given published tracks (for personal suggestions). */
+export async function contentIdsInTracks(db: Db, slugs: string[]) {
+  if (slugs.length === 0) return new Set<string>();
+  const rows = await db
+    .selectDistinct({ id: trackSteps.contentId })
+    .from(trackSteps)
+    .innerJoin(tracks, eq(tracks.id, trackSteps.trackId))
+    .where(and(inArray(tracks.slug, slugs), eq(tracks.status, "published")));
+  return new Set(rows.map((r) => r.id));
 }

@@ -1,10 +1,11 @@
-import { CircleCheck, Clock3 } from "lucide-react";
+import { BookOpenText, CircleCheck, Clock3, Newspaper } from "lucide-react";
 import Link from "next/link";
 import { BookCover } from "@/components/learn/book-cover";
+import { ProgressRing } from "@/components/ui/progress-ring";
 import { KIND_LABEL, LEVEL_LABEL, type ContentKind, type ContentLevel } from "@/lib/labels";
 import { toPersianDigits } from "@/lib/persian";
 import { mediaUrl } from "@/lib/media";
-import { TONE_NAMES } from "@/lib/tones";
+import { TONES, TONE_NAMES } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 
 export type ContentRowData = {
@@ -98,7 +99,7 @@ function Meta({ item, className }: { item: ContentRowData; className?: string })
 function CoverProgress({ value }: { value: number }) {
   if (value <= 0) return null;
   return (
-    <span className="absolute inset-x-2 bottom-2 h-1 overflow-hidden rounded-full bg-black/30">
+    <span className="absolute inset-x-4 bottom-3 h-1 overflow-hidden rounded-full bg-black/30">
       <span
         className={cn("block h-full rounded-full", value >= 100 ? "bg-sage-300" : "bg-brass-300")}
         style={{ width: `${value}%` }}
@@ -117,7 +118,7 @@ export function ContentTile({ item, className }: { item: ContentRowData; classNa
           title={item.title}
           author={item.author}
           coverId={item.coverMediaId}
-          className="w-full rounded-xl"
+          className="w-full rounded-[1.5rem]"
         />
         <CoverProgress value={progressOf(item)} />
       </span>
@@ -153,6 +154,54 @@ export function ContentRow({ item, href }: { item: ContentRowData; href?: string
         {item.author && <p className="truncate text-sm text-muted-foreground">{item.author}</p>}
         <Meta item={item} />
       </div>
+    </Link>
+  );
+}
+
+/**
+ * A content as a circle, no card (story-style): the cover, or a tone disc
+ * with a book/article icon, inside a progress ring; the title underneath.
+ */
+export function ContentBubble({ item }: { item: ContentRowData }) {
+  const value = progressOf(item);
+  const Icon = item.kind === "book_summary" ? BookOpenText : Newspaper;
+  return (
+    <Link
+      href={`/read/${item.slug}`}
+      className="flex pressable flex-col items-center gap-2 text-center"
+    >
+      <ProgressRing
+        value={value}
+        size={84}
+        stroke={3}
+        label={`پیشرفت ${item.title}`}
+        barClassName={item.completedAt ? "stroke-success" : "stroke-highlight"}
+      >
+        {item.coverMediaId ? (
+          // eslint-disable-next-line @next/next/no-img-element -- served by our auth-checked route
+          <img
+            src={mediaUrl(item.coverMediaId)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="size-[4.25rem] rounded-full bg-surface-sunken object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden
+            className={cn(
+              "grid size-[4.25rem] place-items-center rounded-full",
+              TONES[coverTone(item.title)].hero,
+            )}
+          >
+            <Icon className="size-7" />
+          </span>
+        )}
+      </ProgressRing>
+      <span className="space-y-0.5">
+        <span className="line-clamp-2 block text-xs leading-5 font-bold">{item.title}</span>
+        <Meta item={item} className="justify-center text-[0.7rem]" />
+      </span>
     </Link>
   );
 }

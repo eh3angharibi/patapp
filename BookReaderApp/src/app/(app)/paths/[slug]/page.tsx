@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createElement } from "react";
 import { ContentThumb } from "@/components/learn/content-row";
+import { TrackPhoto } from "@/components/learn/track-card";
 import { BackButton } from "@/components/shell/app-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { KIND_LABEL, LEVEL_LABEL, SLUG_RE, TRACK_KIND_LABEL } from "@/lib/labels";
@@ -60,13 +61,18 @@ export default async function PathPage({ params }: Props) {
         className={cn(
           "relative -mx-4 -mt-[calc(env(safe-area-inset-top)+0.75rem)] overflow-hidden rounded-b-[2rem] px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-6 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-0 lg:rounded-3xl lg:p-8",
           TONES[toneOf(track.tone)].hero,
+          track.coverMediaId && "text-white",
         )}
       >
-        {createElement(trackIcon(track.icon), {
-          "aria-hidden": true,
-          strokeWidth: 1.1,
-          className: "absolute -end-10 -bottom-10 size-56 opacity-10",
-        })}
+        {track.coverMediaId ? (
+          <TrackPhoto mediaId={track.coverMediaId} />
+        ) : (
+          createElement(trackIcon(track.icon), {
+            "aria-hidden": true,
+            strokeWidth: 1.1,
+            className: "absolute -end-10 -bottom-10 size-56 opacity-10",
+          })
+        )}
         <BackButton
           href="/"
           label="خانه"

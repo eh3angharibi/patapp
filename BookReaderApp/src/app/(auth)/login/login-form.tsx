@@ -5,7 +5,6 @@ import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
@@ -21,15 +20,20 @@ const RESEND_SECONDS = 60;
 
 type Mode = "signin" | "signup";
 
+/** App-style controls on this screen: tall, soft fields and pill buttons. */
+const FIELD =
+  "h-13 rounded-2xl border-transparent bg-surface-sunken px-4 focus-visible:border-primary focus-visible:bg-surface";
+const CTA = "h-13 w-full rounded-full text-base";
+
 /** Login card: «ورود» (SMS code or password) and «ثبت‌نام» (simple sign-up, no SMS). */
 export function LoginForm({ next }: { next: string }) {
   const [mode, setMode] = useState<Mode>("signin");
   return (
-    <Card className="space-y-6 p-6 sm:p-7">
+    <div className="space-y-7">
       <div
         role="tablist"
         aria-label="نوع ورود"
-        className="grid grid-cols-2 gap-1 rounded-lg bg-surface-sunken p-1"
+        className="grid grid-cols-2 gap-1 rounded-full bg-surface-sunken p-1"
       >
         <Tab active={mode === "signin"} onClick={() => setMode("signin")}>
           ورود
@@ -43,7 +47,7 @@ export function LoginForm({ next }: { next: string }) {
       ) : (
         <SignUpPanel next={next} onSignIn={() => setMode("signin")} />
       )}
-    </Card>
+    </div>
   );
 }
 
@@ -63,9 +67,9 @@ function Tab({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        "h-9 rounded-md text-sm font-bold transition-all",
+        "h-10 rounded-full text-sm font-bold transition-all",
         active
-          ? "bg-surface text-foreground shadow-card"
+          ? "bg-surface text-foreground shadow-soft"
           : "text-muted-foreground hover:text-foreground",
       )}
     >
@@ -187,9 +191,9 @@ function SignInPanel({ next, onSignUp }: { next: string; onSignUp: () => void })
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5 text-center">
-        <h1 className="text-xl font-bold">
-          {step === "otp" ? "کد تأیید را وارد کنید" : "ورود به حساب"}
+      <div className="space-y-1.5">
+        <h1 className="text-2xl font-black">
+          {step === "otp" ? "کد تأیید را وارد کنید" : "ورود به پات"}
         </h1>
         <p className="text-sm text-muted-foreground">
           {step === "otp"
@@ -204,11 +208,16 @@ function SignInPanel({ next, onSignUp }: { next: string; onSignUp: () => void })
         <form onSubmit={onPhoneSubmit} className="space-y-4" noValidate>
           <PhoneField value={phoneInput} onChange={setPhoneInput} />
           {error && <ErrorText>{error}</ErrorText>}
-          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+          <Button type="submit" size="lg" className={CTA} disabled={pending}>
             {pending ? <Loader2 className="animate-spin" /> : <MessageSquareText />}
             دریافت کد تأیید
           </Button>
-          <Button type="button" variant="link" className="w-full" onClick={() => goTo("password")}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-12 w-full rounded-full text-primary"
+            onClick={() => goTo("password")}
+          >
             <KeyRound /> ورود با رمز عبور
           </Button>
         </form>
@@ -236,7 +245,7 @@ function SignInPanel({ next, onSignUp }: { next: string; onSignUp: () => void })
               dir="ltr"
               maxLength={6}
               placeholder="------"
-              className="h-14 text-center text-2xl font-bold tracking-[0.6em]"
+              className={cn(FIELD, "h-16 text-center text-2xl font-black tracking-[0.6em]")}
               value={code}
               aria-invalid={!!error}
               disabled={pending}
@@ -248,12 +257,18 @@ function SignInPanel({ next, onSignUp }: { next: string; onSignUp: () => void })
             />
           </div>
           {error && <ErrorText>{error}</ErrorText>}
-          <Button type="submit" size="lg" className="w-full" disabled={pending || code.length < 6}>
+          <Button type="submit" size="lg" className={CTA} disabled={pending || code.length < 6}>
             {pending && <Loader2 className="animate-spin" />}
             تأیید و ورود
           </Button>
           <div className="flex items-center justify-between text-sm">
-            <Button type="button" variant="ghost" size="sm" onClick={() => goTo("phone")}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="rounded-full"
+              onClick={() => goTo("phone")}
+            >
               <ArrowRight /> تغییر شماره
             </Button>
             {resendIn > 0 ? (
@@ -286,16 +301,22 @@ function SignInPanel({ next, onSignUp }: { next: string; onSignUp: () => void })
               type="password"
               dir="ltr"
               autoComplete="current-password"
+              className={FIELD}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
           {error && <ErrorText>{error}</ErrorText>}
-          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+          <Button type="submit" size="lg" className={CTA} disabled={pending}>
             {pending && <Loader2 className="animate-spin" />}
             ورود
           </Button>
-          <Button type="button" variant="link" className="w-full" onClick={() => goTo("phone")}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-12 w-full rounded-full text-primary"
+            onClick={() => goTo("phone")}
+          >
             <MessageSquareText /> ورود با کد پیامکی (رمز را فراموش کرده‌ام)
           </Button>
         </form>
@@ -322,7 +343,7 @@ function PhoneField({ value, onChange }: { value: string; onChange: (v: string) 
         autoComplete="tel"
         dir="ltr"
         placeholder="09123456789"
-        className="text-left text-lg tracking-wider"
+        className={cn(FIELD, "text-left text-lg tracking-wider")}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoFocus
@@ -345,8 +366,8 @@ function SignUpPanel({ next, onSignIn }: { next: string; onSignIn: () => void })
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5 text-center">
-        <h1 className="text-xl font-bold">ثبت‌نام ساده</h1>
+      <div className="space-y-1.5">
+        <h1 className="text-2xl font-black">ساخت حساب</h1>
         <p className="text-sm text-muted-foreground">
           بدون پیامک، با نام، شماره موبایل و رمز عبور حساب بسازید.
         </p>
@@ -360,6 +381,7 @@ function SignUpPanel({ next, onSignIn }: { next: string; onSignIn: () => void })
             id="su-name"
             name="name"
             autoComplete="name"
+            className={FIELD}
             defaultValue={state.values?.name}
             aria-invalid={!!e.name}
             autoFocus
@@ -374,7 +396,7 @@ function SignUpPanel({ next, onSignIn }: { next: string; onSignIn: () => void })
             autoComplete="tel"
             dir="ltr"
             placeholder="09123456789"
-            className="text-left text-lg tracking-wider"
+            className={cn(FIELD, "text-left text-lg tracking-wider")}
             defaultValue={state.values?.phone}
             aria-invalid={!!e.phone}
           />
@@ -386,11 +408,12 @@ function SignUpPanel({ next, onSignIn }: { next: string; onSignIn: () => void })
             type="password"
             dir="ltr"
             autoComplete="new-password"
+            className={FIELD}
             aria-invalid={!!e.password}
           />
         </Field>
         {e.form && <ErrorText>{e.form}</ErrorText>}
-        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        <Button type="submit" size="lg" className={CTA} disabled={pending}>
           {pending ? <Loader2 className="animate-spin" /> : <UserPlus />}
           ساخت حساب
         </Button>

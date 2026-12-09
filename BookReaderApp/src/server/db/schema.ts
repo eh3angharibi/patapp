@@ -58,6 +58,13 @@ export const users = pgTable("users", {
    * to belong to the user, so a later SMS verification by the real owner revokes that password.
    */
   unverifiedSignup: boolean().notNull().default(false),
+  /** When the user finished the first-run intro; null shows the intro. */
+  onboardedAt: timestamp({ withTimezone: true }),
+  /** Leaders the user picked as role models (ids from `lib/role-models`); they steer the home screen. */
+  roleModels: text()
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -219,6 +226,8 @@ export const tracks = pgTable(
     icon: text().notNull().default("compass"),
     /** Tone key from `lib/tones`. */
     tone: text().notNull().default("slate"),
+    /** Optional photo shown inside the track's card or circle; the icon and tone are the fallback. */
+    coverMediaId: uuid().references(() => media.id, { onDelete: "set null" }),
     position: integer().notNull(),
     status: publishStatus().notNull().default("draft"),
     createdAt: createdAt(),
@@ -340,3 +349,15 @@ export const auditLog = pgTable(
   },
   (t) => [index().on(t.createdAt), index().on(t.entityType, t.entityId)],
 );
+
+/**
+ * Photos of the role models offered in the intro. The models themselves live in code
+ * (`src/lib/role-models.ts`); only an uploaded photo per model id is stored here.
+ */
+export const roleModelPhotos = pgTable("role_model_photos", {
+  roleModelId: text().primaryKey(),
+  mediaId: uuid()
+    .notNull()
+    .references(() => media.id, { onDelete: "cascade" }),
+  updatedAt: updatedAt(),
+});

@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { createElement, useActionState } from "react";
+import { MediaField } from "@/components/admin/media-field";
 import { describedBy, Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -10,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { TRACK_KIND_LABEL } from "@/lib/labels";
 import { TONE_NAMES, TONES } from "@/lib/tones";
 import { TRACK_ICONS } from "@/lib/track-icons";
+import type { MediaPreview } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
 type State = { ok?: boolean; message?: string; errors?: Record<string, string> };
@@ -21,6 +23,7 @@ export type TrackDefaults = {
   description: string;
   icon: string;
   tone: string;
+  cover?: MediaPreview | null;
 };
 
 const TONE_LABEL: Record<string, string> = {
@@ -78,6 +81,15 @@ export function TrackForm({
           {...describedBy("description", e.description)}
         />
       </Field>
+
+      <MediaField
+        kind="image"
+        name="coverMediaId"
+        label="تصویر کارت (اختیاری)"
+        initial={d?.cover ?? null}
+        hint="در کارت و دایره این مسیر نمایش داده می‌شود؛ بدون تصویر، آیکن و رنگ زیر استفاده می‌شوند. تصویر مربعی یا افقی بهتر است. بعد از بارگذاری، فرم را ذخیره کنید."
+        error={e.coverMediaId}
+      />
 
       <fieldset className="space-y-1.5">
         <legend className="text-sm font-bold">آیکن</legend>

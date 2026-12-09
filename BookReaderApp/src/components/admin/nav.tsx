@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Route as RouteIcon,
   Users,
+  UserStar,
   type LucideIcon,
 } from "lucide-react";
 import type { Route } from "next";
@@ -13,10 +14,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const ITEMS: { href: Route; label: string; icon: LucideIcon }[] = [
+/** `sideOnly`: left out of the phone tab bar (five tabs at most); reached from its section. */
+const ITEMS: { href: Route; label: string; icon: LucideIcon; sideOnly?: boolean }[] = [
   { href: "/admin", label: "داشبورد", icon: LayoutDashboard },
   { href: "/admin/contents", label: "محتوا", icon: BookText },
   { href: "/admin/tracks", label: "مسیرها", icon: RouteIcon },
+  { href: "/admin/role-models", label: "الگوهای مدیریتی", icon: UserStar, sideOnly: true },
   { href: "/admin/media", label: "رسانه", icon: Images },
   { href: "/admin/users", label: "کاربران", icon: Users },
 ];
@@ -61,7 +64,7 @@ export function AdminBottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
+        {ITEMS.filter((item) => !item.sideOnly).map(({ href, label, icon: Icon }) => {
           const active = isActive(href);
           return (
             <li key={href}>

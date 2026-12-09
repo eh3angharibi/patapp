@@ -2,7 +2,7 @@ import { Bookmark } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContentTile } from "@/components/learn/content-row";
-import { PageHeader } from "@/components/shell/app-bar";
+import { BackButton, PageHeader } from "@/components/shell/app-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { toPersianDigits } from "@/lib/persian";
@@ -18,6 +18,7 @@ export default async function SavedPage() {
 
   return (
     <div className="space-y-5">
+      <BackButton href="/profile" label="پروفایل" />
       <PageHeader
         title="نشان‌شده‌ها"
         subtitle={items.length ? `${toPersianDigits(items.length)} عنوان` : undefined}
@@ -32,7 +33,7 @@ export default async function SavedPage() {
               href="/library"
               className={buttonVariants({ variant: "secondary", className: "rounded-full" })}
             >
-              رفتن به کتابخانه
+              رفتن به مسیر مدیریت
             </Link>
           }
         />

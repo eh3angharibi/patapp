@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronLeft, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, Plus, UserStar } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/admin-shell";
@@ -27,9 +27,14 @@ export default async function TracksPage() {
         title="مسیرها"
         description="ترتیب این فهرست، ترتیب نمایش در صفحه خانه کاربران است."
         action={
-          <Link href="/admin/tracks/new" className={buttonVariants()}>
-            <Plus /> مسیر تازه
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/role-models" className={buttonVariants({ variant: "secondary" })}>
+              <UserStar /> عکس الگوهای مدیریتی
+            </Link>
+            <Link href="/admin/tracks/new" className={buttonVariants()}>
+              <Plus /> مسیر تازه
+            </Link>
+          </div>
         }
       />
       {groups.map((g) => (

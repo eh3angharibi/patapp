@@ -7,8 +7,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="system"
-      enableSystem
+      // Light by default; dark only when the user turns it on.
+      defaultTheme="light"
+      enableSystem={false}
       disableTransitionOnChange
     >
       {children}

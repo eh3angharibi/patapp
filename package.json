@@ -10,6 +10,7 @@
     "check": "npm --prefix BookReaderApp run check",
     "db:migrate": "npm --prefix BookReaderApp run db:migrate",
     "db:seed": "npm --prefix BookReaderApp run db:seed",
+    "db:test-images": "npm --prefix BookReaderApp run db:test-images",
     "user:role": "npm --prefix BookReaderApp run user:role --"
   }
 }

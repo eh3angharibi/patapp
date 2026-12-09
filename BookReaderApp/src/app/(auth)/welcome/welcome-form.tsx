@@ -3,10 +3,12 @@
 import { Loader2 } from "lucide-react";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { completeProfileAction, type WelcomeState } from "./actions";
+
+const FIELD =
+  "h-13 rounded-2xl border-transparent bg-surface-sunken px-4 focus-visible:border-primary focus-visible:bg-surface";
 
 export function WelcomeForm() {
   const [state, action, pending] = useActionState<WelcomeState, FormData>(
@@ -15,10 +17,10 @@ export function WelcomeForm() {
   );
 
   return (
-    <Card className="space-y-6 p-6 sm:p-7">
-      <div className="space-y-1.5 text-center">
-        <h1 className="text-xl font-bold">خوش آمدید 🌱</h1>
-        <p className="text-sm text-muted-foreground">برای شروع، نام خود را وارد کنید.</p>
+    <div className="space-y-7">
+      <div className="space-y-1.5">
+        <h1 className="text-2xl font-black">خوش آمدید</h1>
+        <p className="text-sm text-muted-foreground">یک قدم مانده؛ بگویید شما را چه صدا کنیم.</p>
       </div>
 
       <form action={action} className="space-y-4" noValidate>
@@ -28,6 +30,7 @@ export function WelcomeForm() {
             id="name"
             name="name"
             autoComplete="name"
+            className={FIELD}
             defaultValue={state.name}
             key={state.name}
             autoFocus
@@ -48,6 +51,7 @@ export function WelcomeForm() {
             type="password"
             dir="ltr"
             autoComplete="new-password"
+            className={FIELD}
             aria-invalid={!!state.errors?.password}
             aria-describedby="password-hint"
           />
@@ -60,12 +64,17 @@ export function WelcomeForm() {
           )}
         </div>
 
-        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+        <Button
+          type="submit"
+          size="lg"
+          className="h-13 w-full rounded-full text-base"
+          disabled={pending}
+        >
           {pending && <Loader2 className="animate-spin" />}
           شروع مطالعه
         </Button>
       </form>
-    </Card>
+    </div>
   );
 }
 

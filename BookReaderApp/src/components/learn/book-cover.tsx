@@ -37,7 +37,7 @@ export function BookCover({
         <span className="absolute inset-y-0 start-0 w-[6%] bg-black/25 shadow-[1px_0_0_rgb(255_255_255/0.12)]" />
       )}
 
-      <div className="relative space-y-1 p-[9%] ps-[14%] @min-[7rem]:space-y-2">
+      <div className="relative space-y-1 p-[9%] ps-[14%] @min-[7rem]:space-y-2 @min-[7rem]:p-[13%]">
         {article ? (
           <span className="flex items-center gap-1 text-[0.55rem] font-bold opacity-75 @min-[7rem]:text-xs">
             <Newspaper className="size-[1.2em]" /> مقاله
@@ -50,7 +50,7 @@ export function BookCover({
         </p>
       </div>
       {author && (
-        <p className="relative truncate p-[9%] ps-[14%] text-[0.58rem] opacity-70 @min-[7rem]:text-xs">
+        <p className="relative truncate p-[9%] ps-[14%] text-[0.58rem] opacity-70 @min-[7rem]:p-[13%] @min-[7rem]:text-xs">
           {author}
         </p>
       )}

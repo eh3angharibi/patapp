@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
-import { contents, contentSections, media } from "@/server/db/schema";
+import { contents, contentSections, media, roleModelPhotos, tracks } from "@/server/db/schema";
 import { MEDIA_FORMATS, MEDIA_LIMITS, formatBytes, type MediaKind } from "@/lib/media";
 import { imageSize, sniff } from "@/server/media/sniff";
 import type { Storage } from "@/server/storage/types";
@@ -27,6 +27,8 @@ const usageCount = sql<number>`(
   (select count(*) from ${contents} where ${contents.coverMediaId} = "media"."id")
   + (select count(*) from ${contentSections}
      where ${contentSections.imageMediaId} = "media"."id" or ${contentSections.audioMediaId} = "media"."id")
+  + (select count(*) from ${tracks} where ${tracks.coverMediaId} = "media"."id")
+  + (select count(*) from ${roleModelPhotos} where ${roleModelPhotos.mediaId} = "media"."id")
 )::int`;
 
 const unsupported = () =>

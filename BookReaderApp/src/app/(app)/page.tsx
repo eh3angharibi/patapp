@@ -1,13 +1,15 @@
 import { ArrowLeft, Flame, Play } from "lucide-react";
 import Link from "next/link";
 import { createElement } from "react";
-import { ContentThumb, ContentTile } from "@/components/learn/content-row";
-import { TrackCard, TrackSquare } from "@/components/learn/track-card";
-import { WeekStrip } from "@/components/learn/week-strip";
+import { ContentBubble, ContentThumb } from "@/components/learn/content-row";
+import { RoleModelAvatar } from "@/components/learn/role-model-avatar";
+import { TrackBubble, TrackCard, TrackPhoto } from "@/components/learn/track-card";
 import { SectionTitle } from "@/components/shell/app-bar";
 import { Avatar } from "@/components/ui/avatar";
+import { Shelf } from "@/components/ui/shelf";
 import { KIND_LABEL } from "@/lib/labels";
 import { toPersianDigits } from "@/lib/persian";
+import { preferredStyles, roleModel } from "@/lib/role-models";
 import { persianDate } from "@/lib/time";
 import { TONES, toneOf } from "@/lib/tones";
 import { trackIcon } from "@/lib/track-icons";
@@ -15,11 +17,14 @@ import { cn } from "@/lib/utils";
 import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import {
+  contentIdsInTracks,
   getContinueReading,
   getLearnerReport,
   listLibrary,
   listTracks,
 } from "@/server/services/learning";
+import { getRoleModelPhotos } from "@/server/services/role-models";
+import { getOnboarding } from "@/server/services/users";
 
 /** A shelf that scrolls sideways on phones and bleeds to the screen edge. */
 const SHELF =
@@ -41,16 +46,36 @@ function greeting(now: Date) {
 
 export default async function HomePage() {
   const { user } = await requireUser();
-  const [report, current, { categories, styles }, latest] = await Promise.all([
+  const [report, current, tracks, latest, { roleModels }, photos] = await Promise.all([
     getLearnerReport(db, user.id),
     getContinueReading(db, user.id),
     listTracks(db, user.id),
     listLibrary(db, user.id),
+    getOnboarding(user.id),
+    getRoleModelPhotos(db),
   ]);
   const now = new Date();
   const firstName = user.name.split(" ")[0];
-  const starter = categories[0];
-  const fresh = latest.filter((c) => !c.completedAt).slice(0, 10);
+
+  // Personal order: styles of the role models picked in the intro come first.
+  const prefs = preferredStyles(roleModels);
+  const rank = (slug: string) => {
+    const i = prefs.indexOf(slug);
+    return i === -1 ? prefs.length : i;
+  };
+  const styles = [...tracks.styles].sort((a, b) => rank(a.slug) - rank(b.slug));
+  const { categories } = tracks;
+  const personal = prefs.length > 0;
+  const suggested = personal ? styles[0] : categories[0];
+  // The picked models behind the suggestion, for "like …" under it.
+  const models = roleModels.map(roleModel).filter((m) => m !== undefined);
+  const behind = suggested ? models.filter((m) => m.styles.includes(suggested.slug)) : [];
+
+  const near = await contentIdsInTracks(db, prefs.slice(0, 2));
+  const fresh = latest
+    .filter((c) => !c.completedAt)
+    .sort((a, b) => Number(near.has(b.id)) - Number(near.has(a.id)))
+    .slice(0, 10);
 
   return (
     <div className="space-y-7">
@@ -117,36 +142,67 @@ export default async function HomePage() {
             <Play className="size-5 -scale-x-100 fill-current" aria-hidden />
           </span>
         </Link>
-      ) : starter ? (
-        <Link
-          href={`/paths/${starter.slug}`}
-          className={cn(
-            "relative block pressable space-y-4 overflow-hidden rounded-3xl p-5 shadow-float",
-            TONES[toneOf(starter.tone)].hero,
-          )}
-        >
-          {createElement(trackIcon(starter.icon), {
-            "aria-hidden": true,
-            strokeWidth: 1.25,
-            className: "absolute -end-8 -bottom-8 size-44 opacity-15",
-          })}
-          <div className="relative space-y-1.5">
-            <p className="text-xs font-bold opacity-80">پیشنهاد برای شروع</p>
-            <h2 className="text-xl font-black">{starter.title}</h2>
-            <p className="max-w-xs text-sm leading-6 opacity-85">{starter.tagline}</p>
-          </div>
-          <span className="relative inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-black text-navy-900">
-            شروع مسیر <ArrowLeft className="size-4" />
-          </span>
-        </Link>
       ) : null}
 
-      <WeekStrip week={report.week} weekSeconds={report.weekSeconds} />
+      {suggested && (personal || !current) && (
+        <Link
+          href={`/paths/${suggested.slug}`}
+          className={cn(
+            "relative block pressable space-y-4 overflow-hidden rounded-3xl p-5 shadow-float",
+            TONES[toneOf(suggested.tone)].hero,
+            suggested.coverMediaId && "min-h-52 text-white",
+          )}
+        >
+          {suggested.coverMediaId ? (
+            <TrackPhoto mediaId={suggested.coverMediaId} />
+          ) : (
+            createElement(trackIcon(suggested.icon), {
+              "aria-hidden": true,
+              strokeWidth: 1.25,
+              className: "absolute -end-8 -bottom-8 size-44 opacity-15",
+            })
+          )}
+          <div className="relative space-y-1.5">
+            <p className="text-xs font-bold opacity-85">
+              {personal ? "پیشنهاد ویژه شما" : "پیشنهاد برای شروع"}
+            </p>
+            <h2 className="text-xl font-black">{suggested.title}</h2>
+            <p className="max-w-xs text-sm leading-6 opacity-85">{suggested.tagline}</p>
+          </div>
+          {behind.length > 0 && (
+            <div className="relative flex items-center gap-2">
+              <span className="flex -space-x-2 space-x-reverse" aria-hidden>
+                {behind.slice(0, 3).map((m) => (
+                  <RoleModelAvatar
+                    key={m.id}
+                    model={m}
+                    photo={photos[m.id]}
+                    className="size-7 text-[0.6rem] ring-2 ring-white/70"
+                  />
+                ))}
+              </span>
+              <span className="text-xs opacity-90">
+                سبک{" "}
+                {behind
+                  .slice(0, 2)
+                  .map((m) => m.name)
+                  .join(" و ")}
+              </span>
+            </div>
+          )}
+          <span className="relative inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-black text-navy-900">
+            {suggested.done > 0 ? "ادامه مسیر" : "شروع مسیر"} <ArrowLeft className="size-4" />
+          </span>
+        </Link>
+      )}
 
       {styles.length > 0 && (
         <section aria-labelledby="styles" className="space-y-3">
-          <SectionTitle id="styles" title="سبک‌های مدیریتی" />
-          <ul className={cn(SHELF, "lg:grid lg:grid-cols-2 xl:grid-cols-3")}>
+          <SectionTitle id="styles" title={personal ? "سبک‌های نزدیک به شما" : "سبک‌های مدیریتی"} />
+          <Shelf
+            label="سبک‌های مدیریتی"
+            className={cn(SHELF, "lg:grid lg:grid-cols-2 xl:grid-cols-3")}
+          >
             {styles.map((t) => (
               <li
                 key={t.id}
@@ -155,30 +211,34 @@ export default async function HomePage() {
                 <TrackCard track={t} className="h-full" />
               </li>
             ))}
-          </ul>
+          </Shelf>
         </section>
       )}
 
       {fresh.length > 0 && (
         <section aria-labelledby="fresh" className="space-y-3">
-          <SectionTitle id="fresh" title="تازه‌ها برای شما" href="/library" />
-          <ul className={SHELF}>
+          <SectionTitle
+            id="fresh"
+            title={personal ? "پیشنهاد مطالعه برای شما" : "تازه‌ها برای شما"}
+            href="/library"
+          />
+          <Shelf label="پیشنهاد مطالعه" className={SHELF}>
             {fresh.map((item) => (
-              <li key={item.id} className="w-32 shrink-0 snap-start sm:w-36">
-                <ContentTile item={item} />
+              <li key={item.id} className="w-24 shrink-0 snap-start">
+                <ContentBubble item={item} />
               </li>
             ))}
-          </ul>
+          </Shelf>
         </section>
       )}
 
       {categories.length > 0 && (
         <section aria-labelledby="categories" className="space-y-3">
           <SectionTitle id="categories" title="دسته‌بندی‌ها" />
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+          <ul className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-6">
             {categories.map((t) => (
               <li key={t.id}>
-                <TrackSquare track={t} />
+                <TrackBubble track={t} />
               </li>
             ))}
           </ul>

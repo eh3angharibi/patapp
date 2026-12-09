@@ -36,6 +36,20 @@
       "when": 1796621025999,
       "tag": "0004_learning_paths",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796794096334,
+      "tag": "0005_onboarding_and_track_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796795696035,
+      "tag": "0006_role_model_photos",
+      "breakpoints": true
     }
   ]
 }

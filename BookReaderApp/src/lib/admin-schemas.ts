@@ -50,6 +50,7 @@ export type SectionMediaInput = Pick<
 >;
 
 export const trackInput = z.object({
+  coverMediaId: mediaId,
   kind: z.enum(["category", "style"], { message: "نوع مسیر را انتخاب کنید" }),
   title: text(120, "عنوان").min(2, "عنوان را بنویسید"),
   slug,

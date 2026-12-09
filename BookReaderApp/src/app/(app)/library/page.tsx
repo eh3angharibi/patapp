@@ -10,7 +10,7 @@ import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db";
 import { listLibrary } from "@/server/services/learning";
 
-export const metadata: Metadata = { title: "کتابخانه" };
+export const metadata: Metadata = { title: "مسیر مدیریت" };
 
 const FILTERS = [
   { key: undefined, label: "همه" },
@@ -31,7 +31,7 @@ export default async function LibraryPage({
   return (
     <div className="space-y-5">
       <PageHeader
-        title="کتابخانه"
+        title="مسیر مدیریت"
         subtitle={items.length ? `${toPersianDigits(items.length)} عنوان` : undefined}
       />
 

@@ -17,6 +17,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { KIND_LABEL, TRACK_KIND_LABEL } from "@/lib/labels";
 import { toPersianDigits } from "@/lib/persian";
 import { db } from "@/server/db";
+import { getMediaPreviews } from "@/server/services/admin/media";
 import { getTrackForEdit } from "@/server/services/admin/tracks";
 import {
   addStepAction,
@@ -68,6 +69,7 @@ export default async function EditTrackPage({ params }: Props) {
   if (!data) notFound();
   const { track, steps, available } = data;
   const published = track.status === "published";
+  const previews = await getMediaPreviews(db, [track.coverMediaId]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -253,6 +255,7 @@ export default async function EditTrackPage({ params }: Props) {
             description: track.description,
             icon: track.icon,
             tone: track.tone,
+            cover: (track.coverMediaId && previews.get(track.coverMediaId)) || null,
           }}
         />
       </Panel>

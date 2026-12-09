@@ -210,6 +210,7 @@ export default function DesignSystemPage() {
                 tagline: "زبان اعداد را بفهمید و با آن تصمیم بگیرید",
                 icon: "landmark",
                 tone: "navy",
+                coverMediaId: null,
                 steps: 5,
                 done: 2,
               }}
@@ -223,6 +224,7 @@ export default function DesignSystemPage() {
                 tagline: "سبک را با آدم و موقعیت تنظیم کنید",
                 icon: "gauge",
                 tone: "teal",
+                coverMediaId: null,
                 steps: 3,
                 done: 0,
               }}
@@ -236,6 +238,7 @@ export default function DesignSystemPage() {
                 tagline: "با سؤال، توانمند کنید",
                 icon: "messages",
                 tone: "wine",
+                coverMediaId: null,
                 steps: 2,
                 done: 2,
               }}

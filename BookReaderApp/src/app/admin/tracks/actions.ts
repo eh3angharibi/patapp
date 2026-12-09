@@ -19,6 +19,7 @@ const dir = (d: string) => (d === "up" ? "up" : "down");
 
 function readTrack(formData: FormData) {
   return trackInput.safeParse({
+    coverMediaId: formData.get("coverMediaId") ?? "",
     kind: formData.get("kind"),
     title: formData.get("title") ?? "",
     slug: formData.get("slug") ?? "",
