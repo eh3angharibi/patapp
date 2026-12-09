@@ -12,10 +12,12 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BookCover } from "@/components/learn/book-cover";
 import { BRAND, LogoMark } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { toPersianDigits } from "@/lib/persian";
+import type { Tone } from "@/lib/tones";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -56,6 +58,54 @@ const STEPS = [
   { title: "هر روز یک گام", text: "روزی ۵ تا ۱۵ دقیقه، هر جا که هستید." },
 ];
 
+/** Sample book summaries shown on the landing page (static, for illustration). */
+const BOOKS: {
+  title: string;
+  author: string;
+  tone: Tone;
+  track: string;
+  minutes: number;
+  sections: number;
+  text: string;
+}[] = [
+  {
+    title: "از خوب به عالی",
+    author: "جیم کالینز",
+    tone: "navy",
+    track: "استراتژی",
+    minutes: 12,
+    sections: 4,
+    text: "چرا بعضی شرکت‌ها جهش می‌کنند و بقیه نه؛ رهبری فروتن، آدم‌های درست و تمرکز بر یک ایده روشن.",
+  },
+  {
+    title: "پنج اختلال کارکردی تیم",
+    author: "پاتریک لنسیونی",
+    tone: "teal",
+    track: "رهبری و مدیریت تیم",
+    minutes: 10,
+    sections: 3,
+    text: "از بی‌اعتمادی تا بی‌توجهی به نتیجه؛ پنج مانع کار تیمی و راه ساختن تیمی که واقعاً با هم کار می‌کند.",
+  },
+  {
+    title: "رهبران آخر غذا می‌خورند",
+    author: "سایمون سینک",
+    tone: "wine",
+    track: "رهبری خدمتگزار",
+    minutes: 9,
+    sections: 3,
+    text: "رهبری یعنی ساختن حلقه امنیت برای تیم؛ وقتی آدم‌ها احساس امنیت کنند، بهترین کارشان را می‌کنند.",
+  },
+  {
+    title: "عادت‌های اتمی",
+    author: "جیمز کلیر",
+    tone: "brass",
+    track: "بهره‌وری مدیر",
+    minutes: 11,
+    sections: 4,
+    text: "تغییرهای کوچک، نتیجه‌های بزرگ؛ چطور عادت‌های خوب بسازیم و عادت‌های بد را کنار بگذاریم.",
+  },
+];
+
 const TRACKS = ["رهبری تحول‌آفرین", "مدیریت مالی", "استراتژی", "رهبری خدمتگزار", "بهره‌وری مدیر"];
 
 /** Dark squares of an 8×8 board, faded towards one corner. */
@@ -86,6 +136,9 @@ export default function LandingPage() {
           <nav className="ms-6 hidden items-center gap-6 text-sm font-bold text-muted-foreground md:flex">
             <a href="#features" className="hover:text-foreground">
               امکانات
+            </a>
+            <a href="#books" className="hover:text-foreground">
+              خلاصه کتاب‌ها
             </a>
             <a href="#how" className="hover:text-foreground">
               چطور کار می‌کند
@@ -201,6 +254,54 @@ export default function LandingPage() {
                   </span>
                   <h3 className="mt-5 text-lg font-black">{title}</h3>
                   <p className="mt-2 text-sm leading-7 text-muted-foreground">{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* sample book summaries */}
+        <section id="books" className="scroll-mt-20 border-t border-border bg-surface">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
+            <SectionHead
+              kicker="نمونه خلاصه کتاب‌ها"
+              title="کتاب‌های مهم مدیریت، در چند دقیقه"
+              text="هر خلاصه در چند بخش کوتاه؛ نکته‌های کلیدی، بی‌حاشیه و کاربردی."
+            />
+            <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {BOOKS.map((b) => (
+                <li key={b.title}>
+                  <Link
+                    href={APP_HREF}
+                    className="group pressable flex h-full flex-col rounded-3xl border border-border bg-background p-4 shadow-card transition-shadow hover:shadow-float"
+                  >
+                    <div className="grid place-items-center rounded-2xl bg-surface-sunken/70 py-6">
+                      <BookCover
+                        title={b.title}
+                        author={b.author}
+                        tone={b.tone}
+                        className="w-28 transition-transform duration-300 group-hover:-translate-y-1 group-hover:-rotate-2"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col px-1 pt-4">
+                      <p className="text-xs font-bold text-highlight">{b.track}</p>
+                      <h3 className="mt-1.5 text-lg leading-snug font-black">{b.title}</h3>
+                      <p className="text-sm text-muted-foreground">{b.author}</p>
+                      <p className="mt-3 line-clamp-3 flex-1 text-sm leading-7 text-muted-foreground">
+                        {b.text}
+                      </p>
+                      <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <Timer className="size-3.5" aria-hidden />
+                          {toPersianDigits(b.minutes)} دقیقه · {toPersianDigits(b.sections)} بخش
+                        </span>
+                        <span className="flex items-center gap-1 font-bold text-primary">
+                          خواندن
+                          <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
                 </li>
               ))}
             </ul>
