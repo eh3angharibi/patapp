@@ -10,6 +10,7 @@ RUN npm ci
 
 COPY BookReaderApp/ ./
 
+# Liara's build machine has little memory: webpack with one worker (see next.config.ts).
 # The build only needs placeholder values to pass env validation (same as `npm run preview`).
 # Real secrets are given at runtime as Liara env vars and are never baked into the image.
 RUN LOCAL_PREVIEW=1 \
@@ -17,7 +18,9 @@ RUN LOCAL_PREVIEW=1 \
     DATABASE_URL=pglite:memory \
     STORAGE_DIR=/tmp/build-uploads \
     BETTER_AUTH_SECRET=build-only-placeholder-never-used-at-runtime \
-    npm run build \
+    LOW_MEMORY_BUILD=1 \
+    NODE_OPTIONS=--max-old-space-size=1536 \
+    npx next build --webpack \
  && cp -r public .next/standalone/ \
  && cp -r .next/static .next/standalone/.next/
 
